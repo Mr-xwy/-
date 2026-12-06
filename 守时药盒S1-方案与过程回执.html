@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守时药盒 S1 · 方案与过程回执</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='4'%20fill='%23071009'/%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1210; --panel:#111a21; --panel2:#151f28; --line:#233240;
+  --text:#e6f1f7; --muted:#8ba3b2; --accent:#34d399; --amber:#ffb648;
+  --green:#3ddc84; --red:#ff6b6b; --blue:#5aa9ff; --violet:#b98cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 500px at 60% -8%, #112719 0%, var(--bg) 55%);
+  color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.7;padding:26px 16px 60px}
+.wrap{max-width:960px;margin:0 auto}
+header.hero{margin-bottom:22px}
+.hero h1{font-size:24px;font-weight:750;letter-spacing:.5px}
+.hero h1 b{color:var(--accent)}
+.hero .sub{color:var(--muted);font-size:13px;margin-top:6px}
+.stagebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stagebar span{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);
+  color:var(--muted);background:var(--panel)}
+.stagebar span b{color:var(--accent)}
+h2{font-size:17px;font-weight:700;margin:30px 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+h3{font-size:14.5px;font-weight:650;color:var(--accent);margin:18px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card p{font-size:13.2px;color:#cfe0ea;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:12.6px;margin:8px 0}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap;background:rgba(46,230,197,.04)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{color:var(--amber);font-weight:700;border-top:2px solid var(--line);border-bottom:none}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:5px;white-space:nowrap}
+.tag.p0{background:rgba(248,81,73,.16);color:var(--red)}
+.tag.p1{background:rgba(255,182,72,.16);color:var(--amber)}
+.tag.p2{background:rgba(139,163,178,.16);color:var(--muted)}
+.tag.ok{background:rgba(61,220,132,.15);color:var(--green)}
+.tag.na{background:rgba(139,163,178,.16);color:var(--muted)}
+.tag.lib{background:rgba(90,169,255,.14);color:var(--blue)}
+.tag.warn{background:rgba(255,182,72,.16);color:var(--amber)}
+.code{background:#0a1218;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  font-family:Consolas,Menlo,monospace;font-size:12.2px;color:#bfe8dd;overflow-x:auto;margin:8px 0;line-height:1.6}
+.code .c{color:#5f7d8c}
+.note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
+.warnbox{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.35);border-radius:10px;
+  padding:11px 14px;font-size:12.6px;color:#ffd9a0;margin:10px 0}
+.okbox{background:rgba(61,220,132,.07);border:1px solid rgba(61,220,132,.3);border-radius:10px;
+  padding:11px 14px;font-size:12.6px;color:#b9f2d0;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+ul,ol{padding-left:20px;font-size:13px;color:#cfe0ea}
+li{margin-bottom:5px}
+a{color:var(--blue);text-decoration:none;word-break:break-all}
+a:hover{text-decoration:underline}
+.small{font-size:11.5px;color:var(--muted)}
+.pill{color:var(--amber);font-weight:700}
+footer{margin-top:34px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.8}
+/* ===== 统一导航栏（联动硬性要求①）===== */
+#topnav{position:relative;z-index:30;display:flex;align-items:center;gap:4px;padding:10px 14px;margin:-26px -16px 20px;
+  background:rgba(7,12,16,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);flex-wrap:wrap}
+#topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px}
+#topnav b i{color:var(--accent);font-style:normal}
+#topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+#topnav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+#topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,#34d399);font-weight:650}
+tr:target{background:rgba(46,230,197,.10);outline:1px dashed rgba(46,230,197,.45);outline-offset:-1px}
+/* ===== 数据看板 ===== */
+.hbar{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12.5px}
+.hbar .lb{width:120px;color:var(--muted);white-space:nowrap}
+.hbar .tr{flex:1;height:9px;background:#0a1218;border-radius:5px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:linear-gradient(135deg,#0fa971,#34d399)}
+.hbar .v{width:130px;text-align:right;font-variant-numeric:tabular-nums;color:#cfe0ea}
+.step{display:flex;align-items:center;gap:9px;margin:5px 0;font-size:12.5px}
+.step .n{width:150px;color:var(--muted)}
+.step .b{flex:1;height:9px;background:#0a1218;border-radius:5px;overflow:hidden}
+.step .b i{display:block;height:100%;background:linear-gradient(90deg,#0fa971,#3ddc84)}
+.step .p{width:44px;text-align:right;color:var(--green)}
+</style>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b>守时药盒 <i>S1</i></b>
+  <a href="守时药盒S1-成品v3.html">3D 主成品</a>
+  <a href="守时药盒S1-成品可视化.html">工程详图</a>
+  <a href="守时药盒S1-教学资源包.html">教学资源</a>
+  <a href="守时药盒S1-作业卷.html">作业卷</a>
+  <a href="守时药盒S1-方案与过程回执.html" class="on">过程回执</a>
+  <a href="web/药盒看板.html">服药看板</a>
+  <a href="lesson-word.html">教案</a>
+  <a href="student-wall.html">成果墙</a>
+  <a href="scoreboard.html">成绩看板</a>
+</nav>
+<div class="wrap">
+
+<header class="hero">
+  <h1>守时药盒 <b>S1</b> · 方案与过程回执</h1>
+  <div class="sub">四格定时提醒 · 到点声光提醒 + 取药自动确认 + 局域网看板 · 固件 v1.2.0 · BOM 合计 ¥89.49（2026-10 参考价）</div>
+  <div class="stagebar">
+    <span><b>环节 0</b> 场景定位 ✅（校园生活·健康提醒）</span>
+    <span><b>环节 1</b> 方案生成 ✅</span>
+    <span><b>环节 2</b> 代码生成 ✅（固件 ×5 + 看板）</span>
+    <span><b>环节 3</b> 3D 成品 ✅（分级验收见文末）</span>
+    <span><b>环节 4</b> 教学资源 ✅（教学资源包 + 作业卷）</span>
+    <span><b>环节 5</b> 过程回执 ✅（本文件）</span>
+  </div>
+</header>
+
+<!-- ============ 回执总览：流程图 + 数据看板 ============ -->
+<h2>回执总览 · 全过程流程图与数据看板（与成品页同一口径）</h2>
+
+<div class="card">
+  <h3>过程流程图（六环节 + 闸门 + 返工回路）</h3>
+  <svg viewBox="0 0 1180 215" role="img" aria-label="全过程流程图" style="width:100%;height:auto;background:#0a1218;border:1px solid var(--line);border-radius:12px;margin:6px 0">
+    <defs>
+      <marker id="rfAr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#34d399"/></marker>
+      <marker id="rfArB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ffb648"/></marker>
+    </defs>
+    <g font-family="-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+      <rect x="10" y="58" width="150" height="54" rx="10" fill="#151f28" stroke="#ff6b6b" stroke-width="1.6"/>
+      <text x="24" y="80" font-size="11" fill="#8ba3b2">环节 0 · 强制门</text><text x="24" y="100" font-size="13" font-weight="650" fill="#e6f1f7">场景定位</text>
+      <circle cx="148" cy="68" r="8" fill="#3ddc84"/><text x="148" y="72" font-size="9" fill="#04211c" text-anchor="middle" font-weight="700">✓</text>
+      <rect x="206" y="58" width="150" height="54" rx="10" fill="#151f28" stroke="#34d399" stroke-width="1.6"/>
+      <text x="220" y="80" font-size="11" fill="#8ba3b2">环节 1</text><text x="220" y="100" font-size="13" font-weight="650" fill="#e6f1f7">方案与 BOM</text>
+      <circle cx="344" cy="68" r="8" fill="#3ddc84"/><text x="344" y="72" font-size="9" fill="#04211c" text-anchor="middle" font-weight="700">✓</text>
+      <rect x="402" y="58" width="150" height="54" rx="10" fill="#151f28" stroke="#34d399" stroke-width="1.6"/>
+      <text x="416" y="80" font-size="11" fill="#8ba3b2">环节 2</text><text x="416" y="100" font-size="13" font-weight="650" fill="#e6f1f7">代码生成</text>
+      <circle cx="540" cy="68" r="8" fill="#3ddc84"/><text x="540" y="72" font-size="9" fill="#04211c" text-anchor="middle" font-weight="700">✓</text>
+      <rect x="598" y="58" width="150" height="54" rx="10" fill="#151f28" stroke="#34d399" stroke-width="1.6"/>
+      <text x="612" y="80" font-size="11" fill="#8ba3b2">环节 3</text><text x="612" y="100" font-size="13" font-weight="650" fill="#e6f1f7">3D 成品</text>
+      <circle cx="736" cy="68" r="8" fill="#3ddc84"/><text x="736" y="72" font-size="9" fill="#04211c" text-anchor="middle" font-weight="700">✓</text>
+      <rect x="794" y="58" width="150" height="54" rx="10" fill="#151f28" stroke="#34d399" stroke-width="1.6"/>
+      <text x="808" y="80" font-size="11" fill="#8ba3b2">环节 4</text><text x="808" y="100" font-size="13" font-weight="650" fill="#e6f1f7">教学资源</text>
+      <circle cx="932" cy="68" r="8" fill="#3ddc84"/><text x="932" y="72" font-size="9" fill="#04211c" text-anchor="middle" font-weight="700">✓</text>
+      <rect x="990" y="58" width="150" height="54" rx="10" fill="#151f28" stroke="#34d399" stroke-width="1.6"/>
+      <text x="1004" y="80" font-size="11" fill="#8ba3b2">环节 5</text><text x="1004" y="100" font-size="13" font-weight="650" fill="#e6f1f7">过程回执</text>
+      <circle cx="1128" cy="68" r="8" fill="#3ddc84"/><text x="1128" y="72" font-size="9" fill="#04211c" text-anchor="middle" font-weight="700">✓</text>
+      <line x1="164" y1="85" x2="198" y2="85" stroke="#34d399" stroke-width="2" marker-end="url(#rfAr)"/>
+      <line x1="360" y1="85" x2="394" y2="85" stroke="#34d399" stroke-width="2" marker-end="url(#rfAr)"/>
+      <line x1="556" y1="85" x2="590" y2="85" stroke="#34d399" stroke-width="2" marker-end="url(#rfAr)"/>
+      <line x1="752" y1="85" x2="786" y2="85" stroke="#34d399" stroke-width="2" marker-end="url(#rfAr)"/>
+      <line x1="948" y1="85" x2="982" y2="85" stroke="#34d399" stroke-width="2" marker-end="url(#rfAr)"/>
+      <rect x="177" y="80" width="10" height="10" transform="rotate(45 182 85)" fill="#0a1218" stroke="#ff6b6b" stroke-width="1.5"/>
+      <rect x="373" y="80" width="10" height="10" transform="rotate(45 378 85)" fill="#0a1218" stroke="#ffb648" stroke-width="1.5"/>
+      <rect x="569" y="80" width="10" height="10" transform="rotate(45 574 85)" fill="#0a1218" stroke="#ffb648" stroke-width="1.5"/>
+      <rect x="765" y="80" width="10" height="10" transform="rotate(45 770 85)" fill="#0a1218" stroke="#ffb648" stroke-width="1.5"/>
+      <rect x="961" y="80" width="10" height="10" transform="rotate(45 966 85)" fill="#0a1218" stroke="#ffb648" stroke-width="1.5"/>
+      <text x="182" y="132" font-size="10.5" fill="#ff9d9d" text-anchor="middle">强制门</text>
+      <text x="378" y="132" font-size="10.5" fill="#ffd9a0" text-anchor="middle">方案闸门</text>
+      <text x="574" y="132" font-size="10.5" fill="#ffd9a0" text-anchor="middle">代码闸门</text>
+      <text x="770" y="132" font-size="10.5" fill="#ffd9a0" text-anchor="middle">验收闸门</text>
+      <text x="966" y="132" font-size="10.5" fill="#ffd9a0" text-anchor="middle">资源闸门</text>
+      <path d="M 770 96 C 770 185 477 185 477 114" fill="none" stroke="#ffb648" stroke-width="1.6" stroke-dasharray="6 5" opacity=".8" marker-end="url(#rfArB)"/>
+      <text x="623" y="180" font-size="11" fill="#ffd9a0" text-anchor="middle">不过关 → 返工修复后重过闸门</text>
+      <text x="14" y="207" font-size="11" fill="#8ba3b2">◆ 环节闸门（强制门=红）　─▶ 主流程　- -▶ 返工回路　✓ 本作品六环节全部通过</text>
+    </g>
+  </svg>
+  <p class="note">本作品实际走线：首次交付走旧版四环节 1→2→3→5（当时无校园/竞赛场景词，未触发环节 0）；技能升级为六环节后补走环节 0（场景锚点）与环节 4（教学资源包 + 作业卷），现六环节全闭环，闸门全部复验通过。</p>
+
+  <h3>环节进度（六环节 0–5）</h3>
+  <div class="step"><span class="n">环节0 场景定位</span><span class="b"><i style="width:100%"></i></span><span class="p">100%</span></div>
+  <div class="step"><span class="n">环节1 方案生成</span><span class="b"><i style="width:100%"></i></span><span class="p">100%</span></div>
+  <div class="step"><span class="n">环节2 代码生成</span><span class="b"><i style="width:100%"></i></span><span class="p">100%</span></div>
+  <div class="step"><span class="n">环节3 3D 成品</span><span class="b"><i style="width:100%"></i></span><span class="p">100%</span></div>
+  <div class="step"><span class="n">环节4 教学资源</span><span class="b"><i style="width:100%"></i></span><span class="p">100%</span></div>
+  <div class="step"><span class="n">环节5 过程回执</span><span class="b"><i style="width:100%"></i></span><span class="p">100%</span></div>
+
+  <h3 style="margin-top:14px">成本占比（分类合计 = BOM 总价 ¥89.49，与成品页/BOM 完全一致）</h3>
+  <div class="hbar"><span class="lb">主控</span><span class="tr"><i style="width:100%"></i></span><span class="v">¥22.00 · 25%</span></div>
+  <div class="hbar"><span class="lb">电源</span><span class="tr"><i style="width:92.5%"></i></span><span class="v">¥20.35 · 23%</span></div>
+  <div class="hbar"><span class="lb">结构辅料</span><span class="tr"><i style="width:87.3%"></i></span><span class="v">¥19.20 · 21%</span></div>
+  <div class="hbar"><span class="lb">显示与时钟</span><span class="tr"><i style="width:72.7%"></i></span><span class="v">¥16.00 · 18%</span></div>
+  <div class="hbar"><span class="lb">取药检测</span><span class="tr"><i style="width:28.5%"></i></span><span class="v">¥6.28 · 7%</span></div>
+  <div class="hbar"><span class="lb">提醒执行</span><span class="tr"><i style="width:22.7%"></i></span><span class="v">¥5.00 · 6%</span></div>
+  <div class="hbar"><span class="lb">阻容</span><span class="tr"><i style="width:3%"></i></span><span class="v">¥0.66 · 1%</span></div>
+  <p class="small">口径：BOM 23 行按用途归并（与成品页看板同源）；阻容含 0805 电阻/电容与电解电容；结构辅料含 PCB/3D 打印/线材/螺丝；库外件计入对应类别。</p>
+
+  <h3 style="margin-top:14px">知识库引用统计（唯一条目数）</h3>
+  <div class="hbar"><span class="lb">MAT-* 物料条目</span><span class="tr"><i style="width:100%;background:linear-gradient(90deg,#1c6fa8,#5aa9ff)"></i></span><span class="v">20 项</span></div>
+  <div class="hbar"><span class="lb">CS-* 规范条目</span><span class="tr"><i style="width:80%;background:linear-gradient(90deg,#1c6fa8,#5aa9ff)"></i></span><span class="v">16 项</span></div>
+  <div class="hbar"><span class="lb">模板（代码模板库）</span><span class="tr"><i style="width:40%;background:linear-gradient(90deg,#1c6fa8,#5aa9ff)"></i></span><span class="v">8 项</span></div>
+  <div class="hbar"><span class="lb">hw-* 硬件条目</span><span class="tr"><i style="width:30%;background:linear-gradient(90deg,#1c6fa8,#5aa9ff)"></i></span><span class="v">6 项</span></div>
+  <div class="hbar"><span class="lb">ERR-* 错误案例</span><span class="tr"><i style="width:30%;background:linear-gradient(90deg,#1c6fa8,#5aa9ff)"></i></span><span class="v">6 项</span></div>
+  <div class="hbar"><span class="lb">TC-* 测试用例</span><span class="tr"><i style="width:25%;background:linear-gradient(90deg,#1c6fa8,#5aa9ff)"></i></span><span class="v">5 项</span></div>
+  <p class="small">口径：三份交付（成品/教学资源/回执）中出现的唯一知识库条目数，同一页内重复引用不重复计数。</p>
+</div>
+
+<!-- ============ 环节 0 ============ -->
+<h2>环节 0 · 场景定位与教学价值（补走）</h2>
+<div class="card">
+  <p><b>场景归类</b>：<span class="tag warn">校园生活</span> 健康提醒类。<b>一句话价值主张</b>：为需要按时服药 / 提醒的师生与家人，解决"到点忘吃、吃了没记录、家长不知道"的问题。</p>
+  <p class="small">完整"技术点 → 教学点"对照表（8 项，全部来自已交付作品）见 <a href="守时药盒S1-教学资源包.html">教学资源包</a>环节 0 小节；场景锚点是环节 4 全部教学资源的直接输入。</p>
+  <p class="small"><b>应用价值预检结论（教学应用四维度）</b>：主题贴合度 <span class="tag ok">强</span> · 创新性 <span class="tag ok">强</span> · 呈现效果 <span class="tag ok">强</span> · 技术完成度 <span class="tag warn">中</span>（固件未实机编译，待实测项如实标注）——四维度详表与补强动作见 <a href="守时药盒S1-教学资源包.html#valpref">教学资源包 · 应用价值预检表</a>。预检为环节 0 强制产物：无"弱"项方可继续技术流程（技能 0.4）。</p>
+</div>
+
+<!-- ============ 环节 1 ============ -->
+<h2>环节 1 · 方案生成</h2>
+
+<div class="card">
+  <h3>1.1 需求分析（P0 / P1 / P2 分级）</h3>
+  <table>
+    <thead><tr><th>级别</th><th>需求</th><th>实现方式</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag p0">P0 核心</span></td><td>每日 4 个时刻提醒吃药</td><td>DS3231 走时 + 60s 定时唤醒比对计划 + 蜂鸣/灯/屏三通道提醒</td></tr>
+      <tr><td><span class="tag p0">P0 核心</span></td><td>指示"该吃哪一格"</td><td>每格一颗 WS2812B 呼吸灯 + OLED 显示格号/倒计时</td></tr>
+      <tr><td><span class="tag p0">P0 核心</span></td><td>记录已服 / 漏服</td><td>按键确认 或 TCRT5000 检测"有药→无药"；NVS 环形日志 40 条</td></tr>
+      <tr><td><span class="tag p1">P1 重要</span></td><td>手机看板 + 远程改计划</td><td>ESP32 唤醒窗口内提供 /api/status、/api/plan；单文件 Web 看板</td></tr>
+      <tr><td><span class="tag p1">P1 重要</span></td><td>充电续航 ≥1 周</td><td>18650 2500mAh + 深睡 + 传感器电源门控，估算约 2 周</td></tr>
+      <tr><td><span class="tag p2">P2 可选</span></td><td>维护串口（生产调试）</td><td>UART1 帧协议（AA+LEN+CRC16），支持校时/下发计划/查状态</td></tr>
+      <tr><td><span class="tag p2">P2 可选</span></td><td>低电量保护</td><td>100k/100k 分压测 VBAT，&lt;3.3V 拒绝工作只提示充电</td></tr>
+    </tbody>
+  </table>
+  <p class="small">软硬件边界：药盒只做"提醒 + 记录 + 看板"，不做自动落药、不做医疗判断；外部约束为桌面/床头使用、室内 WiFi 覆盖、单件样品预算 ≤¥120。</p>
+</div>
+
+<div class="card">
+  <h3>1.2 软件方案</h3>
+  <p><b>固件</b>（Arduino-ESP32 / PlatformIO）：非阻塞状态机 <code>ST_BOOT → ST_ALARM → ST_RESOLVED → ST_IDLE</code>；每 60s 定时唤醒 → 比对计划 → 命中进入提醒态（蜂鸣节奏 + LED 呼吸 + OLED 倒计时 + 取药检测）→ 确认/超时落账 → 联网窗口（≤15s，含 NTP 校时与 HTTP 服务）→ 深睡。</p>
+  <div class="grid2">
+    <div>
+      <p><b>通信方式一览</b></p>
+      <table>
+        <thead><tr><th>链路</th><th>方式</th><th>约束</th></tr></thead>
+        <tbody>
+          <tr><td>主控 ↔ OLED / DS3231</td><td>I2C 400kHz</td><td>地址 0x3C / 0x68 错开；20ms 超时（CS-017）</td></tr>
+          <tr><td>主控 ↔ WS2812B</td><td>单总线 800kHz</td><td>GPIO4，串 330Ω（CS-077）</td></tr>
+          <tr><td>主控 ↔ 蜂鸣器</td><td>GPIO → S8050</td><td>低边开关，1kΩ 基极电阻</td></tr>
+          <tr><td>主控 ↔ TCRT ×4</td><td>GPIO 数字 + 电源门控</td><td>GPIO14 → AO3400 栅极</td></tr>
+          <tr><td>主控 ↔ 手机/PC</td><td>WiFi HTTP + UART1 帧</td><td>HTTP /api/*；UART 帧 AA+LEN+CRC16</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <p><b>错误码枚举</b>（config.h / ErrCode）</p>
+      <table>
+        <thead><tr><th>码</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>0x01</td><td>DS3231 初始化失败</td></tr>
+          <tr><td>0x02</td><td>OLED 初始化失败</td></tr>
+          <tr><td>0x03</td><td>I2C 超时</td></tr>
+          <tr><td>0x04</td><td>传感器读数异常</td></tr>
+          <tr><td>0x05</td><td>WiFi 连接超时</td></tr>
+          <tr><td>0x06</td><td>计划数据非法</td></tr>
+          <tr><td>0x07</td><td>串口帧 CRC 错误</td></tr>
+          <tr><td>0x08</td><td>电池低电量保护</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="small">工具链版本依据软件工具库：PlatformIO（sw-platformio）、Arduino-ESP32 Core（sw-arduino-esp32），版本一律"以官方最新稳定版为准"（sw-version-rule），不写死小版本。</p>
+</div>
+
+<div class="card">
+  <h3>1.3 硬件选型与供电架构（候选件双购买入口沿用知识库双字段）</h3>
+  <table>
+    <thead><tr><th>候选</th><th>关键差异</th><th>结论</th><th>双购买入口（淘宝低价主推 / 外网参考）</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32-S3-WROOM-1（MAT-007）<br>vs ESP32-C3-MINI-1（MAT-008）</td><td>S3：双核 240MHz / 约 36 IO / ¥15–30；C3：单核 160MHz / 22 IO / ¥10–20</td><td><b>S3</b>：本设计用 13 个 IO 且要留扩展余量；C3 列为降本备选（省约 10 元）</td><td><a href="https://s.taobao.com/search?q=ESP32-S3-WROOM-1" target="_blank" rel="noopener">S3 淘宝低价</a> · <a href="https://www.lcsc.com/search?q=ESP32-S3-WROOM-1" target="_blank" rel="noopener">外网参考</a><br><a href="https://s.taobao.com/search?q=ESP32-C3-MINI-1" target="_blank" rel="noopener">C3 淘宝低价</a> · <a href="https://www.lcsc.com/search?q=ESP32-C3-MINI-1" target="_blank" rel="noopener">外网参考</a></td></tr>
+      <tr><td>DS3231（hw-ds3231）<br>vs MCU 内部 RTC</td><td>DS3231 ±2ppm、纽扣电池断电走时；内部 RTC 掉电即丢</td><td><b>DS3231</b>：药盒必须断电不丢时间（CS-074 备份域）</td><td><a href="https://s.taobao.com/search?q=DS3231" target="_blank" rel="noopener">淘宝低价</a> · <a href="https://www.lcsc.com/search?q=DS3231" target="_blank" rel="noopener">外网参考</a>（内部 RTC 为 MCU 内置，无需采购）</td></tr>
+      <tr><td>TCRT5000 ×4（hw-tcrt5000）<br>vs HX711 称重</td><td>红外反射 2–30mm ¥1–3/路；称重需标定且占空间</td><td><b>TCRT5000</b>：一格一路，判"有药→无药"边沿，免标定</td><td><a href="https://s.taobao.com/search?q=TCRT5000" target="_blank" rel="noopener">TCRT 淘宝低价</a> · <a href="https://www.lcsc.com/search?q=TCRT5000" target="_blank" rel="noopener">外网参考</a>（HX711 方案未采纳，不采购）</td></tr>
+      <tr><td>WS2812B（MAT-139）<br>vs 普通直插 LED</td><td>RGB 可编程、单总线省 IO；5V 供电有电平临界风险</td><td><b>WS2812B</b>：风险已识别为"待实测"，备选 74AHCT125（库外）</td><td><a href="https://s.taobao.com/search?q=WS2812B" target="_blank" rel="noopener">淘宝低价</a> · <a href="https://www.lcsc.com/search?q=WS2812B" target="_blank" rel="noopener">外网参考</a></td></tr>
+      <tr><td>MT3608 升 5V + AMS1117-3.3（MAT-107/003）<br>vs 单级方案</td><td>两级效率约 56%；但库内无同时满足 5V 灯/蜂鸣与 3.3V 射频的单片方案</td><td><b>两级</b>：先升 5V 喂大电流负载，再稳 3.3V 喂射频（峰值 ≥500mA）</td><td><a href="https://s.taobao.com/search?q=MT3608" target="_blank" rel="noopener">MT3608 淘宝</a> · <a href="https://www.lcsc.com/search?q=MT3608" target="_blank" rel="noopener">外网</a><br><a href="https://s.taobao.com/search?q=AMS1117" target="_blank" rel="noopener">AMS1117 淘宝</a> · <a href="https://www.lcsc.com/search?q=AMS1117-3.3" target="_blank" rel="noopener">外网</a></td></tr>
+    </tbody>
+  </table>
+  <p class="small">双购买入口规则（规范 7.1）：每候选件并排两链接，淘宝低价主推在前、外网参考在后；链接取自硬件/物料价格库 purchase-url(-taobao) 双字段，带条目编号（MAT-007/008/139/107/003、hw-ds3231/hw-tcrt5000）。未采纳的候选（内部 RTC、HX711）不提供采购入口，避免误导。</p>
+
+  <h3>供电拓扑</h3>
+  <div class="code">USB-C 5V ──▶ TP4056(1A 带保护) ──▶ 18650 3.0–4.2V
+                                   │
+                                   ├─▶ MT3608 升压 5.0V ──▶ WS2812B ×4（约 12mA 静态/峰值 80mA）
+                                   │                    └─▶ 蜂鸣器（峰值 30mA，S8050 开关）
+                                   └─▶ AMS1117-3.3 ──▶ ESP32-S3（峰值 350mA，≥500mA 电源余量）
+                                                    ├─▶ OLED（约 15mA）
+                                                    └─▶ AO3400 门控 ─▶ TCRT ×4（每路约 15mA，占空比＜1%）</div>
+  <p class="small">核算依据：ESP32-S3 射频峰值电流与模组供电要求来自硬件型号库 hw-esp32-s3-wroom-1（"射频供电要 ≥500mA"；"不要给 5V"→ 必须 LDO）；蜂鸣器/TCRT 电流为模块典型值；供电余量按峰值 2 路叠加估算，AMS1117 选 1A 封装并铺铜散热。</p>
+
+  <h3>功耗预算与续航</h3>
+  <table>
+    <thead><tr><th>状态</th><th>主要负载</th><th>平均电流(3.3V 侧)</th><th>时间占比</th></tr></thead>
+    <tbody>
+      <tr><td>深睡待机</td><td>ESP32-S3 深睡 + LDO/升压静态电流</td><td>≈ 6 mA</td><td>绝大部分</td></tr>
+      <tr><td>每 60s 唤醒校时</td><td>约 30ms × 40mA</td><td>折算 ≈ 0.5 mA</td><td>0.05%</td></tr>
+      <tr><td>提醒态（每天 4 次×最长 5min）</td><td>WiFi 关、屏+灯+蜂鸣</td><td>≈ 60 mA</td><td>≤1.4%</td></tr>
+      <tr><td>联网窗口（每 15min 或提醒后）</td><td>WiFi TX 峰值 350mA</td><td>折算 ≈ 3 mA</td><td>≈1%</td></tr>
+    </tbody>
+  </table>
+  <p class="small">日均约 150mAh ÷ 2500mAh ≈ <b>约 2 周续航</b>（理论估算，未实机实测；深睡电流受 AMS1117 静态电流约 5mA 主导，后续可换低静态 LDO 再拉长）。ESP32-S3 深睡电流知识库未收录，此数值按乐鑫公开资料的量级估算并已注明，不作为承诺值。</p>
+</div>
+
+<div class="card">
+  <h3>1.4 BOM 预算（与 3D 成品"成本"页完全一致）</h3>
+  <table>
+    <thead><tr><th>元件</th><th>型号</th><th class="num">单价</th><th class="num">数量</th><th class="num">小计</th><th>出处</th></tr></thead>
+    <tbody>
+      <tr><td>主控模组</td><td>ESP32-S3-WROOM-1</td><td class="num">22.00</td><td class="num">1</td><td class="num">22.00</td><td>MAT-007</td></tr>
+      <tr><td>时钟模块</td><td>DS3231</td><td class="num">8.00</td><td class="num">1</td><td class="num">8.00</td><td>MAT-042</td></tr>
+      <tr><td>显示屏</td><td>SSD1306 0.96″ 128×64</td><td class="num">8.00</td><td class="num">1</td><td class="num">8.00</td><td>MAT-043</td></tr>
+      <tr><td>取药检测</td><td>TCRT5000</td><td class="num">1.50</td><td class="num">4</td><td class="num">6.00</td><td>MAT-040</td></tr>
+      <tr><td>指示灯</td><td>WS2812B 5mm</td><td class="num">0.60</td><td class="num">4</td><td class="num">2.40</td><td>MAT-139</td></tr>
+      <tr><td>蜂鸣器 <span class="tag lib">库外</span></td><td>5V 有源蜂鸣器</td><td class="num">1.50</td><td class="num">1</td><td class="num">1.50</td><td>库外·未提供来源</td></tr>
+      <tr><td>按键 <span class="tag lib">库外</span></td><td>6×6 轻触开关</td><td class="num">0.50</td><td class="num">2</td><td class="num">1.00</td><td>库外·未提供来源</td></tr>
+      <tr><td>锂电池</td><td>18650 2500mAh</td><td class="num">14.00</td><td class="num">1</td><td class="num">14.00</td><td>MAT-049</td></tr>
+      <tr><td>电池盒</td><td>单节 18650 焊接式</td><td class="num">2.00</td><td class="num">1</td><td class="num">2.00</td><td>MAT-104</td></tr>
+      <tr><td>充电模块</td><td>TP4056 1A 带保护（USB-C）</td><td class="num">2.00</td><td class="num">1</td><td class="num">2.00</td><td>MAT-106</td></tr>
+      <tr><td>升压模块</td><td>MT3608 2A</td><td class="num">2.00</td><td class="num">1</td><td class="num">2.00</td><td>MAT-107</td></tr>
+      <tr><td>稳压芯片</td><td>AMS1117-3.3 SOT-223</td><td class="num">0.35</td><td class="num">1</td><td class="num">0.35</td><td>MAT-003</td></tr>
+      <tr><td>MOS 管</td><td>AO3400（传感器门控）</td><td class="num">0.14</td><td class="num">2</td><td class="num">0.28</td><td>MAT-087</td></tr>
+      <tr><td>三极管</td><td>S8050（蜂鸣器驱动）</td><td class="num">0.05</td><td class="num">2</td><td class="num">0.10</td><td>MAT-088</td></tr>
+      <tr><td>电阻</td><td>0805 1%（1k/4.7k/100k/330Ω）</td><td class="num">0.006</td><td class="num">20</td><td class="num">0.12</td><td>MAT-001</td></tr>
+      <tr><td>电容</td><td>0805 10µF 16V</td><td class="num">0.05</td><td class="num">6</td><td class="num">0.30</td><td>MAT-002</td></tr>
+      <tr><td>电解电容</td><td>100µF 25V</td><td class="num">0.12</td><td class="num">2</td><td class="num">0.24</td><td>MAT-085</td></tr>
+      <tr><td>PCB</td><td>双面 1.6mm（10 元/5 片摊销）</td><td class="num">2.00</td><td class="num">1</td><td class="num">2.00</td><td>MAT-027</td></tr>
+      <tr><td>外壳</td><td>3D 打印 PLA（约 100g）</td><td class="num">8.00</td><td class="num">1</td><td class="num">8.00</td><td>MAT-029</td></tr>
+      <tr><td>杜邦线</td><td>40 根 20cm</td><td class="num">3.00</td><td class="num">1</td><td class="num">3.00</td><td>MAT-032</td></tr>
+      <tr><td>排针</td><td>2.54 单排 40P</td><td class="num">0.60</td><td class="num">2</td><td class="num">1.20</td><td>MAT-092</td></tr>
+      <tr><td>排母</td><td>2.54 单排 40P</td><td class="num">1.00</td><td class="num">2</td><td class="num">2.00</td><td>MAT-093</td></tr>
+      <tr><td>螺丝 <span class="tag lib">库外</span></td><td>M2×8 + 铜柱 4 套</td><td class="num">3.00</td><td class="num">1</td><td class="num">3.00</td><td>库外·未提供来源</td></tr>
+      <tr class="total"><td colspan="4">合计</td><td class="num">¥ 89.49</td><td>价格日期 2026-10</td></tr>
+    </tbody>
+  </table>
+  <p class="small">价格口径（规范 7.1）：单价默认取物料价格库区间的中低值（price-type=模块/物料采购价，与淘宝低价口径一致；外网市场价可能略高，价格库未提供双价数字，如实说明而非编造）；价格日期 2026-10，均以购买页实时价为准；逐元件并排双购买入口（淘宝低价主推在前 + 外网参考在后）与库外件"建议搜索词"入口详见《成品可视化》BOM 页（与 1.3 选型表同源）。未含运费、工具折旧与返工损耗。<b>降本建议</b>：① 主控换 ESP32-C3-MINI-1（省约 10 元，代价：单核/少 IO）；② 4 路 TCRT 减为 1 路 + 机械到位开关（省约 5 元，代价：无法定位哪格）。</p>
+</div>
+
+<!-- ============ 环节 2 ============ -->
+<h2>环节 2 · 代码生成</h2>
+
+<div class="card">
+  <h3>2.1 交付文件与出处</h3>
+  <table>
+    <thead><tr><th>文件</th><th>作用</th><th>复用模板 / 规范</th></tr></thead>
+    <tbody>
+      <tr><td>firmware/platformio.ini</td><td>工程配置 + 库依赖</td><td>模板 21；sw-version-rule</td></tr>
+      <tr><td>firmware/include/config.h</td><td>集中配置（引脚/阈值/错误码）</td><td>模板 21；CS-042 / CS-030 / CS-064</td></tr>
+      <tr><td>firmware/include/protocol.h</td><td>帧协议定义（固件与上位机共用）</td><td>模板 22；CS-018 / CS-019 / CS-090</td></tr>
+      <tr><td>firmware/src/protocol.c</td><td>组帧/解帧/CRC16-CCITT（位运算实现）</td><td>模板 22 注意事项①的规避版</td></tr>
+      <tr><td>firmware/src/main.cpp</td><td>状态机主程序（≈700 行）</td><td>模板 21（骨架）/ 模板 2（消抖）/ 模板 6（WiFi）/ 模板 10（OLED）/ 15.3（RTC）/ 15.6（WS2812）；CS-003/004/009/014/016/017/020/023/027/043/070/089</td></tr>
+      <tr><td>web/药盒看板.html</td><td>单文件 Web 上位机（离线可演示）</td><td>模板 23；CS-089（输入校验）/ CS-027（fetch 超时）</td></tr>
+    </tbody>
+  </table>
+  <p class="small">设计取舍：本设计设备间通信走 WiFi HTTP，UART1 保留为"维护口"并强制走帧协议，因此模板 22 的帧协议仍然落地（PC 工具校时/下发计划用），不出现"裸数据直传"（CS-018）。</p>
+</div>
+
+<div class="card">
+  <h3>2.2 七项自检清单（逐条输出）</h3>
+  <table>
+    <thead><tr><th>#</th><th>检查项</th><th>结果</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>头文件 include 齐全</td><td><span class="tag ok">✅</span></td><td>main.cpp 引入 Wire/WiFi/WebServer/Preferences/SSD1306/GFX/RTClib/NeoPixel/ArduinoJson + config.h + protocol.h</td></tr>
+      <tr><td>2</td><td>变量已初始化</td><td><span class="tag ok">✅</span></td><td>CS-003：全局状态显式初始化；RTC_DATA_ATTR 变量给默认值；loadPlan 失败回退默认计划（CS-028）</td></tr>
+      <tr><td>3</td><td>通信带超时 / CRC</td><td><span class="tag ok">✅</span></td><td>I2C 20ms 超时（CS-017）；UART1 帧头+长度+CRC16（CS-018/019/090）；WiFi 12s 上限（CS-027）</td></tr>
+      <tr><td>4</td><td>ISR 无阻塞调用</td><td><span class="tag ok">✅</span></td><td>本设计不使用中断回调，按键轮询消抖（CS-016），无 ISR 内 delay/print</td></tr>
+      <tr><td>5</td><td>引脚注释与硬件选型一致</td><td><span class="tag ok">✅</span></td><td>config.h 引脚表 = 成品接线图 NODES 引脚表 = 本文件选型表（三方一致，避让 strapping/USB/Flash 脚）</td></tr>
+      <tr><td>6</td><td>版本号已写</td><td><span class="tag ok">✅</span></td><td>FW_VERSION "1.2.0" + 编译时间（CS-030/041），启动日志与 /api/status 均输出</td></tr>
+      <tr><td>7</td><td>构建 / 运行命令可复制</td><td><span class="tag ok">✅</span></td><td>见 2.4 节命令块；看板双击即开</td></tr>
+    </tbody>
+  </table>
+  <div class="warnbox">如实说明：固件在本机<b>未实际编译烧录</b>（当前环境无 PlatformIO/ESP32 工具链）。代码按模板 21 骨架与 CS 规范逐条自检，但"可编译"以在你的电脑上执行 2.4 命令并按报错修正为准——这是标准交付流程，不影响方案与接线正确性。</div>
+</div>
+
+<div class="card">
+  <h3>2.3 测试用例与错误案例对照</h3>
+  <table>
+    <thead><tr><th>库条目</th><th>在本设计中的落实</th></tr></thead>
+    <tbody>
+      <tr><td>TC-I2C-002 / ERR-025（I2C 多设备）</td><td>OLED 0x3C 与 DS3231 0x68 同总线不同地址；Wire.setTimeOut(20ms) 防总线卡死</td></tr>
+      <tr><td>TC-PWR-002 / ERR-008（Brownout）</td><td>3.3V 轨就近 10µF×N + 电解 100µF×2 储能；上电失败安全态（蜂鸣器关/LED 灭，CS-020）</td></tr>
+      <tr><td>TC-BOOT-002 / ERR-002（反复重启）</td><td>看门狗由 Arduino 框架默认；主循环无长阻塞（CS-009），WiFi 连接限时 12s</td></tr>
+      <tr><td>TC-RTC-002（RTC）</td><td>rtc.lostPower() 检测 + 兜底校时提示；DS3231 纽扣电池备份走时（CS-074）</td></tr>
+      <tr><td>TC-OLED-002 / ERR-016（白屏）</td><td>oled.begin() 返回值检查，失败置 ERR_OLED_INIT 并串口输出，不静默（CS-023）</td></tr>
+      <tr><td>TC-WIFI-002（WiFi）</td><td>模板 6 非阻塞重连思路 + 12s 硬上限；失败直接跳过同步回睡，不影响本地提醒</td></tr>
+      <tr><td>TC-UART-002（帧协议）</td><td>AA+LEN+PAYLOAD+CRC16；长度上限校验（CS-090）；CRC 错丢帧计数（ERR 记录）</td></tr>
+      <tr><td>TC-ADC-001 / ERR-027（ADC 跳变）</td><td>电池电压 8 次采样平均；100k/100k 分压留裕量</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>2.4 构建与烧录命令</h3>
+  <div class="code"><span class="c"># 1) 安装 VS Code + PlatformIO 插件（或独立版 PlatformIO Core）</span>
+cd firmware
+pio run                <span class="c"># 编译（首次自动下载 espressif32 平台与 5 个库依赖）</span>
+pio run -t upload      <span class="c"># 烧录（USB 数据线连接 ESP32-S3 开发板）</span>
+pio device monitor     <span class="c"># 串口日志 115200，可看到 [BOOT] fw=1.2.0</span>
+
+<span class="c"># 2) 首次配置：修改 include/config.h 里的 WIFI_SSID / WIFI_PASS 后重新烧录；
+#    或设备上电后长按 KEY2 5 秒进入 3 分钟配网窗口，浏览器访问设备 IP 调用 /api/plan。</span>
+
+<span class="c"># 3) 看板：直接双击 web/药盒看板.html，填入设备 IP 保存即可。</span></div>
+  <p class="small">库依赖（platformio.ini 自动拉取）：Adafruit SSD1306、Adafruit GFX、Adafruit NeoPixel、RTClib、ArduinoJson；版本约束写法沿用模板 21。</p>
+</div>
+
+<!-- ============ 2.5 仿真验证闭环（v6 新增 · 2.3 硬性） ============ -->
+<div class="card" id="simverify">
+  <h3>2.5 仿真验证闭环（v6 硬性条款 · 实测回执）</h3>
+  <p class="small" style="margin-bottom:8px">执行器：本机 TeleAgent runtimes python 3.12.13；脚本：<code>firmware/sim_verify.py</code>（protocol.c 逐行移植 + main.cpp 状态机推演）。<b>如实标注：本机无 gcc / arduino-cli，真实编译烧录未执行</b>——下面是逻辑仿真证据，不是编译证据。</p>
+  <table>
+    <tbody>
+      <tr><td>① CRC16 位运算实现正确性（金标准向量）</td><td><span class="tag ok">✅</span> "123456789" → 0x29B1，与 CRC-16/CCITT-FALSE 标准值一致</td></tr>
+      <tr><td>② 组帧/解帧 round-trip</td><td><span class="tag ok">✅</span> CMD_SET_PLAN 计划帧（AA+LEN=7+载荷+CRC）组后解回载荷一致</td></tr>
+      <tr><td>③ 错 1 位拒收（CS-019）</td><td><span class="tag ok">✅</span> 载荷改 1 位 / CRC 字节改 1 位 → 两种均整帧丢弃</td></tr>
+      <tr><td>④ 长度上限拒收（CS-090）</td><td><span class="tag ok">✅</span> 载荷 65 > FRAME_MAX_LEN(64) → frame_build 拒收</td></tr>
+      <tr><td>⑤ 帧头校验</td><td><span class="tag ok">✅</span> 0xAB ≠ 0xAA → 拒收</td></tr>
+      <tr><td>⑥ 流式解帧（含噪声）</td><td><span class="tag ok">✅</span> 前导噪声 3 字节 + 整帧 + 尾噪声 → 恰好命中 1 帧（长度 11）</td></tr>
+      <tr><td>⑦ 状态机一日时序推演</td><td><span class="tag ok">✅</span> BOOT→IDLE→(08:30)ALARM→取药边沿→RESOLVED 落账→IDLE→(20:00)ALARM→按键确认→RESOLVED→IDLE，NVS 落账 2 条、唤醒比对无事件节拍正确回睡</td></tr>
+      <tr><td>⑧ 仿真结论</td><td><span class="tag ok">✅</span> 12/12 全绿；未做项如实标注：真实编译未执行、WS2812B 电平与续航仍为待实测口径</td></tr>
+    </tbody>
+  </table>
+  <h4 style="margin-top:12px">30 秒真机自证路线（烧录后人工验证清单，学生/评审可复跑）</h4>
+  <ol style="font-size:12.8px;color:#cfe0ea;padding-left:20px;line-height:1.9">
+    <li><b>0–5s 上电安全</b>：接电池/USB-C → 蜂鸣器不响、灯不亮、无乱动作（CS-020 安全默认态）。</li>
+    <li><b>5–10s 屏与串口</b>：OLED 显示时间；串口 115200 打出固件 v1.2.0 版本号与自检日志。</li>
+    <li><b>10–20s 到点提醒</b>：维护口下发 CMD_SET_PLAN 把提醒设到 1 分钟后 → 到点亮指定格呼吸灯 + 蜂鸣器节奏响。</li>
+    <li><b>20–25s 取药确认</b>：拿走该格药片 → 串口打印边沿事件一条、OLED 变确认态、蜂鸣停止（单次拿取只记一条）。</li>
+    <li><b>25–30s 联网窗口</b>：手机连同一 WiFi 打开看板 → /api/status 有数据、/api/log 出现刚落账那条；窗口外 fetch 超时 2.5s 报离线。</li>
+  </ol>
+  <p class="small">路线与 main.cpp 各段一一对应（自检段 / HTTP 段 / 边沿判定段），不引入未交付功能；每步不通过时查任务单排查指引（ERR 编号）。</p>
+</div>
+
+<!-- ============ 环节 3 ============ -->
+<h2>环节 3 · 3D 成品验收（分级验收 🔴/🟡 见文末）</h2>
+
+<!-- ============ 3.0 视觉锚点 + 形态解析清单 + 装配锚点（v6 新增 4.0.1a/4.0.1b/4.0.3b） ============ -->
+<div class="card" id="anchor3d">
+  <h3>3.0 视觉锚点与形态解析（v6 硬性：建模前先取锚点 · 清单进回执 · 爆炸偏移由关系推导）</h3>
+  <p class="small" style="margin-bottom:8px"><b>视觉锚点</b>（4.0.1a）：模型库 10 类硬件 + 4 类抽象主题无“智能药盒”品类 → 走兜底路径：AI 生成概念图过质量门禁 → <code>智能药盒S1-概念图.jpg</code>（253KB，存项目根目录，vision 实测：主色 #2C5F56 深墨绿、4 药仓、每格 1 颗指示灯、OLED 屏、USB-C、三视图）——成品页 18 零件建模以此为视觉基准。</p>
+  <h4>形态解析清单 detailInventory（4.0.1b · 12 行 · 与成品页 PARTS 逐件对应）</h4>
+  <table>
+    <thead><tr><th>#</th><th>零件</th><th>形态特征（宏观→中观→微观）</th><th>建模落实</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>外壳 shell</td><td>圆角矩形盒体 170×110×45mm，四角 R12 倒角，上沿 2mm 收边</td><td>BoxGeometry+圆角挤出，哑光深墨绿</td></tr>
+      <tr><td>2</td><td>碳纤维底板 carbonplate</td><td>薄板 3mm，表面斜纹编织纹理</td><td>CanvasTexture 斜纹程序纹理</td></tr>
+      <tr><td>3</td><td>药仓托盘 tray</td><td>4 联排圆角凹槽，槽间距均等</td><td>挤出+凹槽布尔感（下沉色）</td></tr>
+      <tr><td>4</td><td>分格格栅 grid</td><td>十字分隔条 1.5mm 薄壁，顶部与壳齐平</td><td>薄壁 Box×4</td></tr>
+      <tr><td>5</td><td>透明格盖 lid</td><td>整体式上盖，半透明磨砂</td><td>transmission 玻璃材质，opacity 0.04（选中态）</td></tr>
+      <tr><td>6</td><td>主控 PCB pcb</td><td>绿色基板 + 丝印走线 + 焊盘阵列</td><td>CanvasTexture 走线丝印，chip 焊盘块</td></tr>
+      <tr><td>7</td><td>ESP32-S3 模组 esp32</td><td>屏蔽罩长方体 + 板载天线区</td><td>steel 金属罩 + 天线网格</td></tr>
+      <tr><td>8</td><td>OLED 屏 oled</td><td>0.96″ 黄蓝双色屏，黑色边框</td><td>oledGlass + 屏内容 CanvasTexture（时间/格号）</td></tr>
+      <tr><td>9</td><td>DS3231 rtc</td><td>小板 + 纽扣电池座</td><td>小 PCB + 圆柱电池（battWrap 标签纹理）</td></tr>
+      <tr><td>10</td><td>红外检测 sensor</td><td>TCRT5000 ×4：黑体发射/接收对管</td><td>黑体圆柱×2 + 引脚，位于各仓底部</td></tr>
+      <tr><td>11</td><td>指示灯 led / 蜂鸣器 buzzer / 按键 btn</td><td>灯珠点阵×4、蜂鸣圆盘带孔、轻触方块</td><td>ledOn 发光球×4、黑色圆盘、按键块（可按下态）</td></tr>
+      <tr><td>12</td><td>电源链 batt/battbox/power/usb</td><td>18650 圆柱 + 电池盒 + 升降压小板 + USB-C 口</td><td>圆柱+标签、盒体、小板、椭圆口金属</td></tr>
+    </tbody>
+  </table>
+  <h4>装配锚点表 Pivot / Socket（4.0.3b · 活动件声明 Pivot，连接声明 Socket，爆炸偏移由关系推导）</h4>
+  <table>
+    <thead><tr><th>连接关系</th><th>锚点类型</th><th>位置/轴向</th><th>爆炸偏移推导</th></tr></thead>
+    <tbody>
+      <tr><td>格盖 ↔ 外壳</td><td>Pivot（活动件，启闭旋转）</td><td>后沿铰链轴 X 向，角度 0–95°</td><td>沿 +Y 提升 45mm 后绕铰链展开</td></tr>
+      <tr><td>托盘/格栅 ↔ 外壳内腔</td><td>Socket（插槽固定）</td><td>内腔底面基准，四角限位</td><td>沿 +Y 提升 30mm</td></tr>
+      <tr><td>PCB ↔ 碳底板</td><td>Socket（螺丝柱×4）</td><td>底板四角 M3 柱</td><td>沿 −Y 下沉 26mm，螺丝沿 −Y 再分离</td></tr>
+      <tr><td>ESP32/OLED/RTC ↔ PCB</td><td>Socket（焊盘/排座）</td><td>PCB 顶面 Z 向</td><td>随 PCB 层再 +Y 提升 8mm（同层组）</td></tr>
+      <tr><td>指示灯/蜂鸣器/按键 ↔ 外壳顶面</td><td>Socket（开孔卡入）</td><td>顶面开孔阵列</td><td>沿 +Y 提升 55mm（顶面件组）</td></tr>
+      <tr><td>18650 ↔ 电池盒 / 电池盒 ↔ 外壳底舱</td><td>Socket（弹片卡入）</td><td>底舱 X 向滑入</td><td>沿 −Y 下沉 40mm 后 X 向抽出</td></tr>
+      <tr><td>TCRT ×4 ↔ 托盘底孔</td><td>Socket（底部开孔）</td><td>各仓中心正下方 Z 向</td><td>随托盘层 −Y，再单独 Z 向下探 12mm</td></tr>
+      <tr><td>USB-C ↔ 外壳侧壁</td><td>Socket（侧壁开孔）</td><td>前侧壁中心</td><td>沿 −Z 前移 28mm</td></tr>
+    </tbody>
+  </table>
+  <p class="small">清单与锚点均与成品页 PARTS/applyExplode 实现一致：爆炸分层（顶面件组 / 托盘层 / 主机层 / 电源底舱）即由 Socket 归组推导，非自由摆放。</p>
+</div>
+
+<div class="card" id="v2rebuild">
+  <h3>3R · v2 引擎重建回执（2026-11-15 · kit3d.js 流水线 + render-check 八项门禁）</h3>
+  <p class="small" style="margin-bottom:8px"><b>重建缘由</b>：显影 PBL 引擎升级到 v2 体系（kit3d.js 引擎 + render-check 客观门禁 + PRODUCT_DATA 单源数据 + 真 .docx/.pptx 生成），按新规范对 3D 成品整体重建；旧版《成品可视化.html》（工程详图：信号层 / 运行过程 / 接线原理图）保留并存，分工为「v3 = 五视图 3D 主成品，旧页 = 工程详图」。</p>
+  <h4>v2 流水线四步对照</h4>
+  <table>
+    <thead><tr><th>步骤</th><th>门</th><th>本轮落实</th></tr></thead>
+    <tbody>
+      <tr><td>① 方案</td><td>PRODUCT_DATA 单源</td><td>PRODUCT_DATA.json v2 契约（18 零件 / 29 接线 / 23 BOM / 12 知识点 / runProcess 5 阶段 / 15 FAQ），check_consistency.py PASS（零件 18 · 知识点 12 · BOM 合计 ¥89.49，补 K1/K7 两条 FAQ 后零警告）</td></tr>
+      <tr><td>② 代码</td><td>编译门</td><td>环境探测全绿（python-docx / python-pptx / Pillow / Node 24 / Chrome）；固件真实编译仍无工具链，沿用 sim_verify.py 12/12 逻辑仿真（见 2.5，如实标注）</td></tr>
+      <tr><td>③ 3D 成品</td><td>render-check 门</td><td>写实 / 绘本 / SAO 三份 8/8 全 PASS（数据见下表）；截图 12 张入 shots* 三目录</td></tr>
+      <tr><td>④ 教学资源 + 回执</td><td>一致性</td><td>教案真 .docx（make_docx.py · 4 表 12 关键字段校验全过）+ 上课真 .pptx（make_pptx.py · 14 页 / 2 作品图 / 7 页讲稿）；本回执增补 3R / 4.2 / 4.4 / 4.5</td></tr>
+    </tbody>
+  </table>
+  <h4>render-check 门禁实测（1600×900 · http 直连 · ?cb 防缓存）</h4>
+  <table>
+    <thead><tr><th>皮肤</th><th>判定</th><th>接地 groundGap（容差 ±0.0042）</th><th>悬空</th><th>取景</th><th>裁剪</th><th>材质</th><th>分组</th><th>零件</th><th>三角面</th></tr></thead>
+    <tbody>
+      <tr><td>写实 real</td><td>✅ 8/8</td><td>-0.001</td><td>0</td><td>55% ✅</td><td>无</td><td>13</td><td>5</td><td>18</td><td>11,862</td></tr>
+      <tr><td>绘本 picture</td><td>✅ 8/8</td><td>-0.004</td><td>0</td><td>53% ✅</td><td>无</td><td>49</td><td>5</td><td>18</td><td>11,862</td></tr>
+      <tr><td>SAO sao</td><td>✅ 8/8</td><td>-0.001</td><td>0</td><td>53% ✅</td><td>无</td><td>104</td><td>5</td><td>18</td><td>23,724</td></tr>
+    </tbody>
+  </table>
+  <h4>kit3d.js 上游缺陷 → 页面级兜底（不改技能包本体）</h4>
+  <table>
+    <thead><tr><th>#</th><th>缺陷</th><th>兜底</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>flow() 内 ACCENT_HEX 未定义（引用引擎未导出的常量）</td><td>页面注入 window.ACCENT_HEX = 0x34d399（主题色同源）</td></tr>
+      <tr><td>2</td><td>flow() 内 glowTexture() 未定义</td><td>页面注入径向渐变 CanvasTexture 工厂</td></tr>
+      <tr><td>3</td><td>爆炸复位用 lerp（dt×6），无头验收 rAF 低频 + dt 钳制推不完 → 零件停在半路被判悬空</td><td>包装 kit.explode(false)：清 p.target + position.copy(base) 瞬跳 + 归位后补一次 fit()（原 fit 按半路包围盒取景不准）</td></tr>
+      <tr><td>4</td><td>绘本皮肤 tick 对 root.position.y 写 ±0.018m 正弦（绝对幅度，不随模型缩放）——本品整机仅 6.5cm 高，下沉相位压穿地面（-0.019 &gt; 容差 0.0042）、抬升相位包围盒角投出画面（fit 后角落贴 0.92 NDC、出画线 1.02）</td><td>defineProperty 拦截 position.y setter 钳到 ±0.002（渲染发生在 kit tick 内部，事后 rAF 改值赶不上，必须在写入源头拦）；已核对 root.position 仅 tick 浮动代码写入，无副作用</td></tr>
+    </tbody>
+  </table>
+  <h4>排障记录（probe2 时序快照取证）</h4>
+  <ul class="small">
+    <li><b>tray 立板穿地</b>：首测 tray y∈[-0.0076, 0.1076]（立着放）。第一版修复用 IIFE 预旋转 mesh，仍测得 trayMinY=-0.0050 —— 定位到 kit3d add() 第 336 行 <code>obj.rotation.copy(spec.rotation || new Euler())</code> 会把 object 自身旋转清零（子网格不受影响，故 oled 屏正常）。改走 spec.rotation 传参后运行时实测：holder.rotation.x=-1.5708、object=0、trayMinY=+0.0364。</li>
+    <li><b>usb 悬空间歇复现</b>：瞬跳包装曾被误放进 playAssembly 的 onEnd 回调——验收流程不点「装配」视图就永远装不上，explode(false) 走原始 lerp。提升到启动顶层安装后，probe2 三时点采样（复位后 0 / 300 / 900ms）usb 全程钉在 base（-0.0600, 0.0310, -0.0765），usbTarget=N，无隐藏 mover。</li>
+    <li><b>工具链教训（复用）</b>：headless Chrome + file:// + 中文路径非确定性失败 → 一律 http + ?cb 防缓存；URL 一律 [Uri]::EscapeDataString 程序化转义（避免 盒/皒 十六进制手误）；PowerShell 正则改写 UTF-8 脚本会 GBK 损毁 → 只用写工具重写。</li>
+  </ul>
+  <p class="small"><b>v2 三张表对照</b>：形态表 = 3.0 视觉锚点（概念图）+ detailInventory 宏观层；细节表 = detailInventory 12 行（宏观→中观→微观）；装配表 = Pivot/Socket 锚点表 8 行。v3 版爆炸方向由五个 group 轴（kit3d GROUP_AXIS：housing/control/sensor/output/misc）推导，逐件 Socket 向量表仍为设计依据（方向语义一致）；其中电源组未用 kit3d 预置 power 轴（[0,-0.55,0.1] 向下穿地），改用 misc 轴水平散开，已存源码注释。</p>
+</div>
+
+<div class="card">
+  <h3>8.1 结构完整（6 模块缺一不可）</h3>
+  <table>
+    <tbody>
+      <tr><td>3D 可拆解模型：可旋转/缩放/平移，整机 ↔ 爆炸切换</td><td><span class="tag ok">✅</span> 实测：OrbitControls + 爆炸按钮 + 55% 滑块中间态连续</td></tr>
+      <tr><td>2D 接线图：交互式 SVG，红/蓝/灰分色，右下角图例</td><td><span class="tag ok">✅</span> 实测：22 条线（电源 7 / 信号 13 / 地 2），图例常驻</td></tr>
+      <tr><td>零件参数卡：点选弹出型号/参数/单价/链接</td><td><span class="tag ok">✅</span> 实测：ESP32 / 电池盒弹出，含出处与购买链接</td></tr>
+      <tr><td>产品介绍：原理+组成+用途+约束，带知识库引用</td><td><span class="tag ok">✅</span></td></tr>
+      <tr><td>BOM 面板：元件/型号/单价/数量/小计/总价/链接/价格日期</td><td><span class="tag ok">✅</span> 实测：23 行，合计 ¥89.49 = 逐项之和</td></tr>
+      <tr><td>离线 FAQ：点击展开，纯本地</td><td><span class="tag ok">✅</span> 实测：13 条（五类：原理/接线/代码/排错/扩展），展开正常</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 3D 质感（对照第四章）</h3>
+  <table>
+    <tbody>
+      <tr><td>螺旋桨有轮廓 + 扭转，不是扁盒子</td><td><span class="tag na">— 不适用</span> 本产品无螺旋桨；等价要求"关键零件造型"由圆角挤出外壳/药仓/半透明格盖承担</td></tr>
+      <tr><td>机臂是管状/板材，不是实心方块</td><td><span class="tag na">— 不适用</span> 无机臂；等价落实：加强筋/弹簧用 TubeGeometry·CylinderGeometry 管状结构</td></tr>
+      <tr><td>材质 ≥6 类，金属/塑料/PCB/玻璃可辨</td><td><span class="tag ok">✅</span> 14 类材质套件（shell/steel/carbon/black/rubber/pcb/chip/gold/glass/accent/violet/battWrap/oledGlass/ledOn）</td></tr>
+      <tr><td>≥4 种程序纹理用 CanvasTexture</td><td><span class="tag ok">✅</span> 6 种：碳纤维 / PCB 走线丝印 / glow 光斑 / 18650 标签 / OLED 屏内容 / 格号贴纸</td></tr>
+      <tr><td>≥5 路光 + ACES + 环境反射</td><td><span class="tag ok">✅</span> 半球+主光(投影)+补光+轮廓+底部+点缀点光=6 路；ACESFilmicToneMapping + SRGB；PMREM 6 面柔光箱环境</td></tr>
+      <tr><td>地面刻度环/扫描扫光/脉冲光环/尘埃粒子</td><td><span class="tag ok">✅</span> 3 环 + 32 刻度 + 扇形扫光 + 2 脉冲环 + 光晕 + 170 颗尘埃</td></tr>
+      <tr><td>点零件相机缓动聚焦 + 引导线 + 扫描框 + 毛玻璃卡</td><td><span class="tag ok">✅</span> 实测：聚焦缓动、虚线引导线、四角扫描框、backdrop-filter 参数卡</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.3 2D 接线（对照第五章）</h3>
+  <table>
+    <tbody>
+      <tr><td>导线分色正确（红电源/蓝信号/灰地）</td><td><span class="tag ok">✅</span> 实测 7/13/2 条</td></tr>
+      <tr><td>每条线对应真实器件引脚（非示意）</td><td><span class="tag ok">✅</span> NODES 引脚表与 config.h 逐脚一致（GPIO4/5/6/7/8/9/10–14、I2C 0x3C/0x68）</td></tr>
+      <tr><td>2D ↔ 3D 双向联动生效</td><td><span class="tag ok">✅</span> 实测：3D 点选 → 对应导线 lit 15 条 / dim 7 条；2D 点器件 → 3D 聚焦 + 参数卡</td></tr>
+      <tr><td>图例常驻</td><td><span class="tag ok">✅</span> 接线面板右下角常驻</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.4 工程健壮（对照 4.7）</h3>
+  <table>
+    <tbody>
+      <tr><td>多 CDN 容灾 + 加载态 + 失败重试</td><td><span class="tag ok">✅</span> importmap 主源 + esm.sh/jsdelivr/unpkg 三级降级 + 重试按钮</td></tr>
+      <tr><td>WebGL context lost 恢复</td><td><span class="tag ok">✅</span> 监听丢失/恢复 + "重新初始化"按钮（forceContextRestore）</td></tr>
+      <tr><td>响应式三档断点</td><td><span class="tag ok">✅</span> 实测 414px 移动端：3D 在上、面板在下、卡片下沉底部</td></tr>
+      <tr><td>键盘可导航、按钮带 aria-label</td><td><span class="tag ok">✅</span> 空格拆解 / Esc 关卡 / ↑↓ 微调 / 节点 tabindex + Enter 触发</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.5 正确性（对照第七章）</h3>
+  <table>
+    <tbody>
+      <tr><td>所有参数/价格/链接带条目编号 + source-url</td><td><span class="tag ok">✅</span> 零件参数卡与 BOM 均带 MAT-*/库外标注</td></tr>
+      <tr><td>BOM 总价 = 各小计之和，标 price-date</td><td><span class="tag ok">✅</span> ¥89.49，2026-10</td></tr>
+      <tr><td>无编造参数；查不到的已明说"查不到"</td><td><span class="tag ok">✅</span> 蜂鸣器/按键/螺丝标"库外·未提供来源"；深睡电流标注为估算</td></tr>
+    </tbody>
+  </table>
+
+  <div class="okbox"><b>验收结论：17 项 ✅ + 2 项不适用（有等价落实），0 项 ❌ —— 准予交付。</b>验收方式：Playwright 无头浏览器加载页面 + DOM 状态断言 + 截图目检 + vision 复核；"其余零件半透明"已实测选中件 opacity=1、其余 0.22、玻璃件 0.04。</div>
+</div>
+
+<!-- ============ 环节 5 ============ -->
+<h2>环节 5 · 过程回执（决策追溯 / 时间线 / 拒答记录）</h2>
+
+<div class="card">
+  <h3>4.1 决策追溯表</h3>
+  <table>
+    <thead><tr><th>编号</th><th>环节</th><th>决策</th><th>出处</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr id="d-01"><td>D-01</td><td>需求</td><td>声+屏+灯提醒，手动取药，不做自动落药</td><td>用户澄清（见 4.3）</td><td>结构最简、成功率高；落药机构卡药风险大</td></tr>
+      <tr id="d-02"><td>D-02</td><td>需求</td><td>WiFi 联网 + 局域网看板，不上云</td><td>用户澄清</td><td>隐私与门槛；看板可离线演示（模板 23）</td></tr>
+      <tr id="d-03"><td>D-03</td><td>需求</td><td>18650 + TP4056 + Type-C 充电</td><td>用户澄清；MAT-049/106</td><td>可充电、带保护、成本低</td></tr>
+      <tr id="d-04"><td>D-04</td><td>选型</td><td>主控用 ESP32-S3-WROOM-1</td><td>hw-esp32-s3-wroom-1 / MAT-007</td><td>13 个 IO + 扩展余量；C3 为降本备选（BOM 页建议①）</td></tr>
+      <tr id="d-05"><td>D-05</td><td>选型</td><td>独立 DS3231 而非内部 RTC</td><td>hw-ds3231；CS-074</td><td>±2ppm + 纽扣电池断电走时，药盒刚需</td></tr>
+      <tr id="d-06"><td>D-06</td><td>选型</td><td>TCRT5000 ×4 做取药检测</td><td>hw-tcrt5000 / MAT-040</td><td>判"有药→无药"边沿免标定；深色胶囊可靠性下降已注明</td></tr>
+      <tr id="d-07"><td>D-07</td><td>选型</td><td>传感器电源 AO3400 门控</td><td>MAT-087；CS-070</td><td>4 路 TCRT 常开约 60mA，门控后占空比＜1%</td></tr>
+      <tr id="d-08"><td>D-08</td><td>选型</td><td>蜂鸣器经 S8050 低边驱动</td><td>MAT-088；hw 知识"开发板 IO 不直驱大电流"</td><td>GPIO 安全；库外器件已标注</td></tr>
+      <tr id="d-09"><td>D-09</td><td>软件</td><td>60s 定时唤醒轮询，不用 DS3231 INT 脚</td><td>CS-070/071；模板 13 深睡</td><td>少一条走线与闹钟寄存器配置；功耗增量＜0.5mAh/天</td></tr>
+      <tr id="d-10"><td>D-10</td><td>软件</td><td>维护串口强制帧协议 AA+LEN+CRC16</td><td>模板 22；CS-018/019/090</td><td>禁裸数据直传；CRC 用位运算实现避免查表未填满</td></tr>
+      <tr id="d-11"><td>D-11</td><td>供电</td><td>两级 5V→3.3V（MT3608+AMS1117）</td><td>MAT-107/003；hw-esp32-s3 "3.0–3.6V 供电"</td><td>库内无单级同时满足 5V 负载与 3.3V 射频的方案；低效已注明</td></tr>
+      <tr id="d-12"><td>D-12</td><td>风险</td><td>WS2812B 电平临界列为"待实测"</td><td>MAT-139；工程实践</td><td>3.3V 数据 @5V 供电处于门限边缘，备选 74AHCT125（库外），不写成已验证</td></tr>
+      <tr id="d-13"><td>D-13</td><td>结构</td><td>外壳/药仓 3D 打印一体，圆角挤出建模</td><td>MAT-029；成品规范 4.1</td><td>免开模、单件可行；3D 视觉可读性好</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>4.2 时间线（需求 → 选型 → 代码 → 成品 → 验收）</h3>
+  <ol>
+    <li><b>需求澄清</b>：三个关键问题（提醒方式 / 是否联网 / 供电）由用户逐项确认，其余按合理默认推进并记录。</li>
+    <li><b>知识库通读</b>：硬件型号库 / 物料价格库 / 代码模板库 / 代码规范库 / 测试用例库 / 错误案例库 / 软件工具库 / 成品 HTML 模块规范 全文读取，参数与价格全部带条目引用。</li>
+    <li><b>环节一</b>：P0/P1/P2 需求分级 → 软件方案（状态机/帧协议/错误码）→ 选型对比 + 供电拓扑 + 功耗预算 → BOM 23 项 ¥89.49。</li>
+    <li><b>环节二</b>：固件工程 5 文件（模板 21/22 + CS 规范）+ 单文件 Web 上位机（模板 23），7 项自检逐条通过。</li>
+    <li><b>环节三</b>：单文件 Three.js 成品（18 个零件建模、14 类材质、6 种程序纹理、6 路光 + ACES + PMREM、舞台四件套、交互四件套、交互式 SVG 接线 22 条、BOM/接线/3D 三方联动）。</li>
+    <li><b>实测验收</b>：本地 HTTP 服务 + Playwright 加载，DOM 断言（导线分色数量、联动 lit/dim、材质 opacity、FAQ/滑块/移动端断点）+ 截图目检，八章清单 17 ✅ / 2 不适用 / 0 ❌。</li>
+    <li><b>v2 引擎重建（2026-11-15）</b>：PRODUCT_DATA 单源契约 + check_consistency PASS → kit3d.js 重建 18 零件三皮肤 → render-check 三份 8/8 PASS（排障：tray 旋转被 add() 清零改走 spec.rotation、瞬跳包装误放 onEnd 提升到顶层、绘本浮动 ±0.018 写入源头拦截收窄，详见 3R）→ 教案真 .docx + 上课真 .pptx → 本回执增补 3R / 4.4 / 4.5。</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>4.3 拒答与澄清记录（体现"不编造"）</h3>
+  <ul>
+    <li><b>已澄清</b>：提醒与出药方式 / 是否联网 / 供电方式 —— 用户三项均选择推荐项。</li>
+    <li><b>库外无来源</b>：有源蜂鸣器、6×6 轻触按键、M2 螺丝在物料价格库无条目，价格标为主流电商参考，并在 BOM 页明示"建议补入知识库"。</li>
+    <li><b>知识库查不到、按估算注明</b>：ESP32-S3 深睡电流与 LDO 静态电流未收录，续航"约 2 周"标注为理论估算，不作为承诺；AMS1117 发热按典型静态电流说明。</li>
+    <li><b>明确不承诺的事项</b>：WS2812B 电平兼容性（待实测）；固件未在本机实机编译（无工具链），交付构建命令由使用者执行；药盒不替代医嘱、不判断"是否真的吃了药"。</li>
+    <li><b>OLED 中文</b>：SSD1306 内置 ASCII 字库，设备端标签用 MORN/NOON/EVE/NIGHT；中文只在网页看板显示（按格号映射），如需屏显中文须外挂字库（本版不做，如实说明）。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>4.4 交付物清单</h3>
+  <table>
+    <thead><tr><th>文件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>守时药盒S1/守时药盒S1-成品可视化.html</td><td>3D 工程详图（双击即开，需联网加载 Three.js）—— 封面幕 + 统一导航 + 七大板块（概览/3D/接线/成本/BOM/FAQ/图解/看板/代码）+ 数据岛代码交付块；v2 起分工为「工程详图：信号层 / 运行过程 / 接线原理图」，3D 主成品由 v3 页承担</td></tr>
+      <tr><td>守时药盒S1/守时药盒S1-方案与过程回执.html</td><td>本文件（流程图与数据看板 + 方案 + 代码说明 + 回执）</td></tr>
+      <tr><td>守时药盒S1/守时药盒S1-教学资源包.html</td><td>环节 0/4 教学资源（教案 + 知识点 K1–K12 + 分层任务单 + 评测题 + 反向学习路径 + 覆盖看板 + 2D 学习地图）</td></tr>
+      <tr><td>守时药盒S1/守时药盒S1-作业卷.html</td><td>环节 4.4 在线判分作业卷（16 题同源题库 + 逐题解析 + 讲评版 + A4 打印）</td></tr>
+      <tr><td>守时药盒S1/web/药盒看板.html</td><td>家属看板（双击即开；演示模式无需设备）</td></tr>
+      <tr><td>守时药盒S1/lesson-word.html</td><td>教师端 · 授课教案 Word 导出页（17 字段对齐学校模板 + 8 步教学过程 + 后记 258 字 + 导出后 5 项自检）</td></tr>
+      <tr><td>守时药盒S1/student-wall.html</td><td>学生端 · 成果墙（轻量 3D 可交互 + 11 功能三态如实点亮 + 6 环节进度 + 任务本地打卡）</td></tr>
+      <tr><td>守时药盒S1/scoreboard.html</td><td>教师端 · 成绩看板（读作业卷判分存档：分数段分布 + 12 知识点热力 + 薄弱点定位，不排名不评语）</td></tr>
+      <tr><td>守时药盒S1/firmware/sim_verify.py</td><td>仿真验证闭环脚本（帧协议逐行移植 + 状态机推演，12/12 全绿，见 2.5）</td></tr>
+      <tr><td>守时药盒S1/智能药盒S1-概念图.jpg</td><td>视觉锚点（4.0.1a 兼底路径：模型库无此品类 → AI 生成概念图 + vision 质量门禁）</td></tr>
+      <tr><td>守时药盒S1/firmware/</td><td>platformio.ini + include/config.h + include/protocol.h + src/main.cpp + src/protocol.c</td></tr>
+      <tr><td>守时药盒S1/守时药盒S1-成品v3.html（+ -绘本 / -SAO）</td><td>v2 主成品 ×3（kit3d.js 引擎 · 同一套几何三皮肤默认写实/绘本/SAO；五视图 整机/拆解/装配/剖切/运行；5 秒懂三件套；离线助教；教师 T 讲稿；关怀系统；PRODUCT_DATA 单源驱动；render-check 8/8）</td></tr>
+      <tr><td>守时药盒S1/PRODUCT_DATA.json</td><td>v2 单源数据契约（18 零件 / 29 接线 / 23 BOM / 12 知识点 / runProcess 5 阶段 / 15 FAQ / teaching），check_consistency PASS</td></tr>
+      <tr><td>守时药盒S1/守时药盒S1-授课教案.docx</td><td>真 Word 教案（make_docx.py · 校名可替换 · 三维目标分写 / 8 步过程 / 板书 / 四段后记 · 读回校验 12 关键字段全过）</td></tr>
+      <tr><td>守时药盒S1/守时药盒S1-上课PPT.pptx</td><td>真 PPT（make_pptx.py · 14 页 · 作品截图 2 张 · 讲稿备注 7 页 · 浅色主题）</td></tr>
+      <tr><td>守时药盒S1/shots / shots-picture / shots-sao</td><td>render-check 自动截图 12 张（整机 / 拆解 / 窄屏 / 舞台特写 ×三皮肤），PPT 配图取自本目录</td></tr>
+    </tbody>
+  </table>
+  <p class="small">一致性声明：型号（ESP32-S3-WROOM-1 / DS3231 / SSD1306 / TCRT5000 / WS2812B / 18650 / TP4056 / MT3608 / AMS1117 / AO3400 / S8050）、引脚（GPIO1/4/5/6/7/8/9/10–14/17/18）、价格（¥89.49）与固件版本（1.2.0）在方案、代码、成品、教学资源、回执多处完全一致。</p>
+</div>
+
+<div class="card">
+  <h3>4.5 分级验收（🔴必达全过 + 🟡进阶如实标注）</h3>
+  <table>
+    <thead><tr><th>级别</th><th>项</th><th>结论</th><th>证据</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="8" style="color:var(--red);font-weight:700;vertical-align:middle">🔴 必达</td><td>A 结构完整</td><td><span class="tag ok">✅</span></td><td>成品页七大板块（含新增图解/看板/代码交付块）全部实测渲染；统一导航 5 页互跳；FAQ 13 条覆盖五类（原理4/接线2/代码3/排错3/扩展1）取材 ERR/TC/模板真实坑，答案先结论后细节；教学包含 4.5 评测与价值预检（自评题 4 道 + 四维度自评 + 演示要点）</td></tr>
+      <tr><td>B 3D 质感</td><td><span class="tag ok">✅</span></td><td>14 类材质 / 6 种程序纹理 / 6 路光 + ACES + PMREM；封面幕逐字 reveal</td></tr>
+      <tr><td>C 2D 接线</td><td><span class="tag ok">✅</span></td><td>22 条线红蓝灰分色；新增滚轮/按钮缩放、⛶全屏、大点选热区（pinhit r=9 / wirehit w=11）</td></tr>
+      <tr><td>D 正确性与数据可读</td><td><span class="tag ok">✅</span></td><td>编号 + source-url；FAQ 分类筛选 + 搜索 + 知识点锚链（16 个锚链实测）；术语人话解读 + 浅读/深读切换；每张图表带结论速读</td></tr>
+      <tr><td>E 核心联动</td><td><span class="tag ok">✅</span></td><td>BOM↔3D↔参数卡三向双向联动；k-01…k-12 / task-basic·adv·chal / d-01…d-13 / faq-1…13 / code-0…5 锚点跨页可跳；价格数据单源；BOM/参数卡/选型表并排双购买按钮（淘宝低价主推在前 + 外网参考在后，7.1）；教学包 PRODUCT_DATA.teaching 数据段驱动学习地图</td></tr>
+      <tr><td>F 数据一致</td><td><span class="tag ok">✅</span></td><td>型号/引脚/价格（¥89.49）/固件版本（v1.2.0）在成品/教学资源/作业卷/回执多处一致</td></tr>
+      <tr><td>G 封面幕</td><td><span class="tag ok">✅</span></td><td>5 秒封面幕 + 逐字 reveal；3 个数字（¥89.49 / 23 项 / 4 格）与 BOM 完全一致</td></tr>
+      <tr><td>H 主题配色与对比度</td><td><span class="tag ok">✅</span></td><td>PRODUCT_DATA.product.theme 推导为医药翡翠绿（含配色理由）；5 文件同步替换无旧青残留；正文对比度 16.8:1 / 浅色卡 13.9:1 / 浅底强调色 #086b4f 实测 5.33:1（≥4.5 红线）；荧光绿仅小面积点缀、未进浅色卡</td></tr>
+      <tr><td>I 视觉锚点 + 形态解析 + 装配推导 + 仿真闭环（v6 硬性 4.0.1a/4.0.1b/4.0.3b/2.3）</td><td><span class="tag ok">✅</span></td><td>概念图视觉锚点存档（vision 实测合格）；detailInventory 12 行进回执与 PARTS 逐件对应；Pivot/Socket 装配锚点表 8 行，爆炸分层由 Socket 归组推导；仿真验证 12/12 全绿（CRC 金标准 0x29B1 / 错帧拒收×4 / 状态机一日时序）；真实编译未做已如实标注（无 gcc/arduino-cli）+ 30 秒真机自证路线</td></tr>
+      <tr><td>J v6 成品新模块（十四章信号层 / 十六章运行过程 / 5.1b 接线原理图）</td><td><span class="tag ok">✅</span></td><td>信号可视化：UART/I2C 双协议位级流动（当前位高亮+采样脉冲）+ 三态错误注入（波特率错配/缺上拉卡死）+ 时间轴拖拽，原生 Canvas2D 未引 Three.js，与固件协议一致；运行过程：5 阶段与 main.cpp 状态机一致、3D 随阶段高亮 + 12 颗流光点、播放/暂停/上/下一步/自动 2.6s、loop 闭环、尊重 prefers-reduced-motion；接线图：闭合回路无悬空线（7 地线汇流轨 + ⏚ 符号）、R1 330Ω/R2 1kΩ/4×4.7kΩ 上拉标 Ω、+5V/+3.3V 电源轨标电压</td></tr>
+      <tr><td>K v6 教学新模块（10.10.5b/5c/8/9 + 教师端三件套 + 成果墙）</td><td><span class="tag ok">✅</span></td><td>前置解锁：depends_on 全部已掌握才解锁、锁定置灰🔒+悬停提示、解锁光晕动画、自由浏览开关（不强制通关）；in_product 落地：12 知识点全部配真实落地点，成品页 ?tab/part/proto 落地路由实测（代码页+零件参数卡、信号页+协议预选、封面跳过）；思维导图：中心球=主题 + 5 分支放射 + 叶子点击详情，进度共享；可选 3D：默认 2D、12 球全可见、点球开卡、状态共享、失败退 2D；图解化：流程条 4 卡 + 任务阶梯 3 卡 + 题目卡 10 卡；教师端：教案 Word 17 字段+导出自检、成绩看板分数段+热力（不排名不评语）；学生端成果墙：三态如实点亮无“真机验证”虚标；全站导航统一 8 项互跳</td></tr>
+      <tr><td>L v2 门禁重建（render-check / 单源 / 真文档）</td><td><span class="tag ok">✅</span></td><td>render-check 三皮肤 8/8 全 PASS（写实 -0.001/55% · 绘本 -0.004/53% · SAO -0.001/53%，材质 13/49/104，三角面 11,862/23,724）；PRODUCT_DATA 单源 + check_consistency PASS（18 零件 · 12 知识点 · ¥89.49）；kit3d 上游缺陷 4 项页面级兜底 + probe2 时序取证（详见 3R）；教案真 .docx（4 表 12 关键字校验）+ 上课真 .pptx（14 页 / 2 图 / 7 讲稿）；v2 学习地图组件沿用 v6 已交付神经元地图（同功能已交付且已验收，不重复建设，如实记录）</td></tr>
+      <tr><td style="color:var(--amber);font-weight:700;vertical-align:middle">🟡 进阶</td><td>已实现 / 未实现（如实标注）</td><td><span class="tag ok">已做</span> / <span class="tag warn">未做</span></td><td>已做：主题氛围动效（封面胶囊光点缓落 + 3D 尘埃，克制且可一键关闭、偏好存本机）、分层爆炸（v6 页整机↔爆炸 + 55% 滑块中间态）、剖面视图（v3 页剖切视图 setSection 轴向剖切）。未做：悬停中英文对照、自动巡游、GLTF 导出、测量标注、参数 vs 需求对照表（v3 与 v6 页均未做）</td></tr>
+    </tbody>
+  </table>
+  <div class="okbox"><b>分级验收结论（v2 重建后更新）：🔴 必达红线 A–L 十二组全过（A–H 原八组 + v6 新增 I 视觉锚点/形态解析/装配/仿真闭环、J 信号层/运行过程/接线原理图、K 学习地图+教师端三件套+成果墙 + v2 新增 L 门禁重建），0 缺口；🟡 进阶项已实现 3 项（氛围动效、分层爆炸、剖面视图），未做 5 项如实标注（悬停中英对照、自动巡游、GLTF、测量标注、参数 vs 需求对照）—— 本轮 v2 重建版准予交付。如实标注：真实编译烧录未执行（本机无 gcc/arduino-cli，逻辑仿真 12/12 替代证据 + 30 秒真机自证路线）；上课 PPT 已于 v2 轮补齐为真 .pptx（14 页，make_pptx.py 生成），与教案 Word 导出页并存。</b></div>
+</div>
+
+<footer>
+  显影PBL引擎 · 守时药盒 S1 · 生成于 2026-11-11 · v2 引擎重建回执 2026-11-15<br>
+  本回执只做辅助记录，不构成医疗建议；服药请遵医嘱。
+</footer>
+
+</div>
+</body>
+</html>

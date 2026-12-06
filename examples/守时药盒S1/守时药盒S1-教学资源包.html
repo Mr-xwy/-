@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守时药盒 S1 · 教学资源包（环节 4）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='4'%20fill='%23071009'/%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1210; --panel:#111a21; --panel2:#151f28; --line:#233240;
+  --text:#e6f1f7; --muted:#8ba3b2; --accent:#34d399; --amber:#ffb648;
+  --green:#3ddc84; --red:#ff6b6b; --blue:#5aa9ff; --violet:#b98cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 500px at 60% -8%, #112719 0%, var(--bg) 55%);
+  color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.75;padding:26px 16px 60px}
+.wrap{max-width:960px;margin:0 auto}
+.hero h1{font-size:23px;font-weight:750}
+.hero h1 b{color:var(--accent)}
+.hero .sub{color:var(--muted);font-size:13px;margin-top:6px}
+.stagebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stagebar span{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.stagebar span b{color:var(--accent)}
+h2{font-size:17px;font-weight:700;margin:30px 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+h3{font-size:14.5px;font-weight:650;color:var(--accent);margin:18px 0 8px}
+h4{font-size:13.5px;font-weight:650;margin:12px 0 6px;color:var(--violet)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card p{font-size:13.2px;color:#cfe0ea;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:12.6px;margin:8px 0}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;background:rgba(46,230,197,.04);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:4px;white-space:nowrap}
+.tag.ok{background:rgba(61,220,132,.15);color:var(--green)}
+.tag.s1{background:rgba(61,220,132,.15);color:var(--green)}
+.tag.s2{background:rgba(255,182,72,.16);color:var(--amber)}
+.tag.s3{background:rgba(255,107,107,.16);color:var(--red)}
+.tag.lib{background:rgba(90,169,255,.14);color:var(--blue)}
+.tag.ph{background:rgba(185,140,255,.16);color:var(--violet)}
+ul,ol{padding-left:20px;font-size:13px;color:#cfe0ea}
+li{margin-bottom:5px}
+.note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
+.okbox{background:rgba(61,220,132,.07);border:1px solid rgba(61,220,132,.3);border-radius:10px;padding:11px 14px;font-size:12.8px;color:#b9f2d0;margin:10px 0}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+details summary{padding:9px 12px;cursor:pointer;font-size:13px;font-weight:600;user-select:none;color:var(--text)}
+details summary::marker{color:var(--accent)}
+details .body{padding:0 14px 12px;font-size:12.8px;color:#c3d6e2}
+.timeline{border-left:2px solid var(--line);padding-left:16px;margin:10px 0}
+.timeline div{position:relative;padding-bottom:12px}
+.timeline div::before{content:"";position:absolute;left:-21px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.tl-t{font-weight:650;font-size:13px}
+.tl-d{font-size:12.4px;color:#b9cdd8}
+code{background:#0a1218;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:Consolas,Menlo,monospace;font-size:12px;color:#bfe8dd}
+pre{background:#0a1218;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:Consolas,Menlo,monospace;font-size:12.2px;color:#bfe8dd;overflow-x:auto;line-height:1.6;margin:8px 0}
+footer{margin-top:34px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.8}
+/* ===== 统一导航栏（联动硬性要求①：所有产出 HTML 顶部互相跳转）===== */
+#topnav{position:relative;z-index:30;display:flex;align-items:center;gap:4px;padding:10px 14px;margin:-26px -16px 20px;
+  background:rgba(7,12,16,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);flex-wrap:wrap}
+#topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px}
+#topnav b i{color:var(--accent);font-style:normal}
+#topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+#topnav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+#topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,#34d399);font-weight:650}
+/* ===== 知识点/任务单锚点高亮（跨页跳转目标）===== */
+tr:target,h3:target{background:rgba(46,230,197,.10);outline:1px dashed rgba(46,230,197,.45);outline-offset:2px;border-radius:6px}
+/* ===== 4.7 覆盖看板 ===== */
+.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:10px 0}
+.cov{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s}
+.cov:hover{border-color:rgba(46,230,197,.5)}
+.cov.d1{border-left-color:var(--green)} .cov.d2{border-left-color:var(--amber)} .cov.d3{border-left-color:var(--red)}
+.cov .t{font-size:12.8px;font-weight:650;margin-bottom:6px}
+.cov .t i{font-style:normal;color:var(--muted);font-weight:400;font-size:11px;margin-left:6px}
+.cov .chips span{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:9px;background:rgba(90,169,255,.12);color:var(--blue);margin:2px 3px 2px 0}
+.cov .chips span.gap{background:rgba(255,107,107,.12);color:var(--red)}
+/* ===== 4.7 学习地图 ===== */
+#kmapWrap{position:relative;background:#0a1218;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+#kmapSvg{display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none}
+#kmapSvg:active{cursor:grabbing}
+.km-node{cursor:pointer}
+.km-node rect{transition:.15s}
+.km-node:hover rect{filter:brightness(1.25) drop-shadow(0 0 7px rgba(52,211,153,.7))}
+#kmtop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);background:#0c1519}
+#kmtop b{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+#kmtop .dist i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+#kmapBar{position:relative;z-index:6;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+#kmapBar .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#kmapBar button{font-family:inherit;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:4px 10px;cursor:pointer}
+#kcard{position:absolute;right:0;top:0;bottom:0;width:332px;max-width:88%;background:rgba(10,18,24,.98);
+  border-left:1px solid var(--line);border-radius:12px 0 0 12px;padding:14px 16px;font-size:12.4px;color:#cfe0ea;
+  transform:translateX(106%);transition:transform .28s ease;box-shadow:-8px 0 28px rgba(0,0,0,.5);overflow-y:auto}
+#kcard.on{transform:translateX(0)}
+#kcard h4{margin:0 24px 8px 0;font-size:13.5px;color:var(--accent)}
+#kcard p{font-size:12.4px;color:#cfe0ea;margin-bottom:6px}
+#kcard .kc b{color:var(--accent)}
+#kcard .src{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6}
+#kcard .dep{margin-top:7px;font-size:11px;color:var(--muted)}
+#kcard .dep a{color:var(--blue);cursor:pointer;text-decoration:none}
+#kcard .dep a:hover{text-decoration:underline}
+#kcard .rel{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.9}
+#kcard .rel b{display:block;font-weight:600}
+#kcard .chip2{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:9px;background:rgba(90,169,255,.12);
+  color:var(--blue);margin:2px 4px 2px 0;text-decoration:none;border:1px solid rgba(90,169,255,.25)}
+#kcard .chip2:hover{background:rgba(90,169,255,.22)}
+#kcard .chip2.tk{background:rgba(52,211,153,.10);color:var(--accent);border-color:rgba(52,211,153,.3)}
+#kcard .chip2.tk:hover{background:rgba(52,211,153,.2)}
+#kcard .none2{font-size:11px;color:var(--muted)}
+#kcard .stbtns{display:flex;gap:6px;margin-top:9px}
+#kcard .stbtns button{flex:1;font-family:inherit;font-size:11.5px;padding:5px 0;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+#kcard .stbtns button.cur{font-weight:700}
+#kcard .x{position:absolute;right:8px;top:6px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px}
+/* ===== 4.7+ v6 神经元化学习地图（球节点/锁定/流光/思维导图/3D）===== */
+#kmapSvg .km-node{transition:opacity .3s}
+#kmapSvg .km-node.locked{opacity:.34;cursor:not-allowed}
+#kmapSvg .km-node.locked:hover rect{filter:none}
+#kmapSvg .km-node.free.locked{cursor:pointer;opacity:.5}
+#kmapSvg .km-node.done .kball-core{stroke:#3ddc84;stroke-width:2.4}
+#kmapSvg .km-node.locked .klock{display:inline}
+.km-unlock-ring{pointer-events:none;animation:kmRing .8s ease-out forwards}
+@keyframes kmRing{from{r:26;opacity:.9}to{r:78;opacity:0}}
+.km-shake{animation:kmShake .38s}
+@keyframes kmShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+#kcard{z-index:9}
+#kcard .chip2.ip{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:#3ddc84;display:inline-block;margin-top:4px}
+#kcard .chip2.ip:hover{background:rgba(52,211,153,.24)}
+#kcard .ipdesc{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+/* 视图切换 / 解锁开关 */
+.vswitch{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.vswitch button{font-family:inherit;font-size:11.5px;padding:3px 11px;border:none;background:transparent;color:var(--muted);cursor:pointer}
+.vswitch button.on{background:rgba(52,211,153,.16);color:#3ddc84;font-weight:650}
+#kmtop .kmbtn{font-family:inherit;font-size:11.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:3px 10px;cursor:pointer}
+#kmtop .kmbtn[aria-pressed="true"]{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:#3ddc84;font-weight:650}
+/* ===== 图解化（10.10.9：流程条/阶梯卡/题卡，扫读入口 · 完整文字保留在原位置）===== */
+.flow-strip{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.flow-step{flex:1;min-width:190px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;cursor:default}
+.flow-step .fs-tag{display:inline-block;font-size:10.5px;font-weight:750;letter-spacing:.5px;color:#3ddc84;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);border-radius:20px;padding:1px 10px;margin-bottom:7px}
+.flow-step .fs-title{font-size:13.5px;font-weight:680;margin-bottom:5px}
+.flow-step .fs-time{font-size:11px;color:#ffb648;font-weight:650;margin-bottom:5px}
+.flow-step .fs-pt{font-size:11.8px;color:var(--muted);line-height:1.65}
+.flow-step::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:#55606a;font-size:15px;z-index:2}
+.flow-step:last-child::after{content:""}
+.flow-step .fs-ks{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap}
+.flow-step .fs-ks span{font-size:10px;padding:1px 8px;border-radius:9px;background:rgba(90,169,255,.12);color:#5aa9ff;border:1px solid rgba(90,169,255,.25)}
+.task-ladder{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px}
+.task-rung{display:flex;gap:13px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer;transition:.15s}
+.task-rung:hover{border-color:rgba(52,211,153,.55);transform:translateY(-2px)}
+.task-rung .tr-step{flex:0 0 42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#04211c}
+.task-rung .tr-body{flex:1}
+.task-rung .tr-title{font-size:13.5px;font-weight:680;margin-bottom:3px}
+.task-rung .tr-goal{font-size:11.8px;color:var(--muted);line-height:1.6;margin-bottom:7px}
+.task-rung .tr-tags{display:flex;flex-wrap:wrap;gap:5px}
+.task-rung .tr-tags span{font-size:10.5px;padding:2px 9px;border-radius:9px;background:rgba(90,169,255,.12);color:#5aa9ff;border:1px solid rgba(90,169,255,.25)}
+.task-rung .tr-tags span.lv{background:rgba(255,182,72,.12);color:#ffb648;border-color:rgba(255,182,72,.3)}
+.quiz-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0 4px}
+.quiz-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;transition:.15s}
+.quiz-card:hover{border-color:rgba(52,211,153,.55);transform:translateY(-2px)}
+.quiz-card .qc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.quiz-card .qc-k{font-size:10.5px;font-weight:750;padding:2px 10px;border-radius:20px;background:rgba(52,211,153,.14);color:#3ddc84;border:1px solid rgba(52,211,153,.35)}
+.quiz-card .qc-type{font-size:10.5px;color:var(--muted)}
+.quiz-card .qc-stem{font-size:12.6px;font-weight:550;line-height:1.6;margin-bottom:8px}
+.quiz-card .qc-opts{display:flex;flex-wrap:wrap;gap:5px}
+.quiz-card .qc-opts span{font-size:10.5px;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted)}
+#kmap3d{position:absolute;inset:0;display:none;background:#0a1218;z-index:1;border-radius:12px}
+#kmap3d canvas{display:block;width:100%;height:100%}
+#kmap3d .k3d-hint{position:absolute;left:12px;bottom:10px;font-size:11px;color:#8ba3b2;background:rgba(10,18,24,.72);border:1px solid var(--line);border-radius:8px;padding:4px 10px;pointer-events:none}
+/* ===== 4.7+ v6 神经元化学习地图（球节点/锁定/流光/思维导图/3D）===== */
+#kmapWrap{touch-action:pan-y}
+#kmap3d{position:absolute;inset:31px 0 0 0;display:none;background:#0a1218;z-index:1}
+#kmap3d canvas{display:block;width:100%;height:100%}
+#kmap3d .k3d-hint{position:absolute;left:12px;bottom:10px;font-size:11px;color:#8ba3b2;background:rgba(10,18,24,.72);border:1px solid var(--line);border-radius:8px;padding:4px 10px;pointer-events:none}
+#kmapSvg .km-node{transition:opacity .3s}
+#kmapSvg .km-node.locked{opacity:.34;cursor:not-allowed}
+#kmapSvg .km-node.locked:hover rect{filter:none}
+#kmapSvg .km-node.free.locked{cursor:pointer;opacity:.5}
+#kmapSvg .km-node.done .kball-core{stroke:#3ddc84;stroke-width:2.4}
+#kmapSvg .km-node.locked .klock{display:inline}
+.km-unlock-ring{pointer-events:none;animation:kmRing .8s ease-out forwards}
+@keyframes kmRing{from{r:26;opacity:.9}to{r:78;opacity:0}}
+.km-shake{animation:kmShake .38s}
+@keyframes kmShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+#kcard{z-index:9}
+#kcard .chip2.ip{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:#3ddc84;display:inline-block;margin-top:4px}
+#kcard .chip2.ip:hover{background:rgba(52,211,153,.24)}
+#kcard .ipdesc{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+/* 视图切换 / 解锁开关 */
+.vswitch{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.vswitch button{font-family:inherit;font-size:11.5px;padding:3px 11px;border:none;background:transparent;color:var(--muted);cursor:pointer}
+.vswitch button.on{background:rgba(52,211,153,.16);color:#3ddc84;font-weight:650}
+#kmtop .kmbtn{font-family:inherit;font-size:11.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:3px 10px;cursor:pointer}
+#kmtop .kmbtn[aria-pressed="true"]{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:#3ddc84;font-weight:650}
+/* 思维导图 */
+.mm-center-ball{cursor:default}
+.mm-branch-pill rect{rx:13}
+/* ===== 图解化（10.10.9：流程条/阶梯卡/题卡，扫读入口 · 完整文字保留在原位置）===== */
+.flow-strip{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.flow-step{flex:1;min-width:190px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;cursor:default}
+.flow-step .fs-tag{display:inline-block;font-size:10.5px;font-weight:750;letter-spacing:.5px;color:#3ddc84;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);border-radius:20px;padding:1px 10px;margin-bottom:7px}
+.flow-step .fs-title{font-size:13.5px;font-weight:680;margin-bottom:5px}
+.flow-step .fs-time{font-size:11px;color:#ffb648;font-weight:650;margin-bottom:5px}
+.flow-step .fs-pt{font-size:11.8px;color:var(--muted);line-height:1.65}
+.flow-step::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:#55606a;font-size:15px;z-index:2}
+.flow-step:last-child::after{content:""}
+.flow-step .fs-ks{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap}
+.flow-step .fs-ks span{font-size:10px;padding:1px 8px;border-radius:9px;background:rgba(90,169,255,.12);color:#5aa9ff;border:1px solid rgba(90,169,255,.25)}
+.task-ladder{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px}
+.task-rung{display:flex;gap:13px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer;transition:.15s}
+.task-rung:hover{border-color:rgba(52,211,153,.55);transform:translateY(-2px)}
+.task-rung .tr-step{flex:0 0 42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#04211c}
+.task-rung .tr-body{flex:1}
+.task-rung .tr-title{font-size:13.5px;font-weight:680;margin-bottom:3px}
+.task-rung .tr-goal{font-size:11.8px;color:var(--muted);line-height:1.6;margin-bottom:7px}
+.task-rung .tr-tags{display:flex;flex-wrap:wrap;gap:5px}
+.task-rung .tr-tags span{font-size:10.5px;padding:2px 9px;border-radius:9px;background:rgba(90,169,255,.12);color:#5aa9ff;border:1px solid rgba(90,169,255,.25)}
+.task-rung .tr-tags span.lv{background:rgba(255,182,72,.12);color:#ffb648;border-color:rgba(255,182,72,.3)}
+.quiz-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0 4px}
+.quiz-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;transition:.15s}
+.quiz-card:hover{border-color:rgba(52,211,153,.55);transform:translateY(-2px)}
+.quiz-card .qc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.quiz-card .qc-k{font-size:10.5px;font-weight:750;padding:2px 10px;border-radius:20px;background:rgba(52,211,153,.14);color:#3ddc84;border:1px solid rgba(52,211,153,.35)}
+.quiz-card .qc-type{font-size:10.5px;color:var(--muted)}
+.quiz-card .qc-stem{font-size:12.6px;font-weight:550;line-height:1.6;margin-bottom:8px}
+.quiz-card .qc-opts{display:flex;flex-wrap:wrap;gap:5px}
+.quiz-card .qc-opts span{font-size:10.5px;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted)}
+/* ===== 可打印（A4 教案/题库打印：隐藏交互，正文白底黑字）===== */
+@media print{
+  body{background:#fff;color:#000;padding:0;font-size:12.5px}
+  #topnav,#kmapBar,#kmtop{display:none!important}
+  .wrap{max-width:100%}
+  .card,.cov,details{background:#fff!important;border:1px solid #bbb!important;color:#000!important;page-break-inside:avoid}
+  h1,h2,h3,h4,.hero .sub,.note,.card p,li,.cov .t{color:#000!important}
+  h2{border-color:#000}
+  .tag,.chip2,.buybtns a{border-color:#888!important;background:#f2f2f2!important;color:#222!important}
+  #kmapWrap{border:1px solid #999}
+  #kmapSvg{background:#fff}
+  #kmapSvg text{fill:#111!important}
+  #kmap3d{display:none!important}
+  .flow-step,.task-rung,.quiz-card{background:#fff!important;border:1px solid #bbb!important;page-break-inside:avoid}
+  #kmap3d{display:none!important}
+  .flow-step,.task-rung,.quiz-card{background:#fff!important;border:1px solid #bbb!important;page-break-inside:avoid}
+  details{display:block}
+  details summary{cursor:auto}
+  details .body{display:block!important}
+  #kcard{display:none!important}
+  footer{color:#555}
+}
+@media(max-width:640px){ .wrap{padding:0 2px} table{font-size:11.5px} }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b>守时药盒 <i>S1</i></b>
+  <a href="守时药盒S1-成品v3.html">3D 主成品</a>
+  <a href="守时药盒S1-成品可视化.html">工程详图</a>
+  <a href="守时药盒S1-教学资源包.html" class="on">教学资源</a>
+  <a href="守时药盒S1-作业卷.html">作业卷</a>
+  <a href="守时药盒S1-方案与过程回执.html">过程回执</a>
+  <a href="web/药盒看板.html">服药看板</a>
+  <a href="lesson-word.html">教案</a>
+  <a href="student-wall.html">成果墙</a>
+  <a href="scoreboard.html">成绩看板</a>
+</nav>
+<div class="wrap">
+
+<header class="hero">
+  <h1>守时药盒 <b>S1</b> · 教学资源包</h1>
+  <div class="sub">pbl-engine 环节 4 交付 · 知识点全部取自已交付的选型表 / 帧协议 / 固件 / 接线 / 测试记录 · 逐条标注出处</div>
+  <div class="stagebar">
+    <span><b>环节 0</b> 场景定位 ✅（补充）</span>
+    <span><b>4.1</b> 教案 ✅</span>
+    <span><b>4.2</b> 知识点 ×12 ✅</span>
+    <span><b>4.3</b> 分层任务单 ✅</span>
+    <span><b>4.4</b> 出题组卷（题库+作业卷）✅</span>
+    <span><b>4.5</b> 评测与价值预检 ✅</span>
+    <span><b>4.6</b> 反向学习路径 ✅</span>
+    <span><b>4.7</b> 覆盖看板 + 学习地图 ✅</span>
+    <span><b>4.8</b> 自检 7/7 ✅</span>
+    <span><b>环节 0</b> 价值预检 ✅</span>
+  </div>
+</header>
+
+<!-- ================= 环节 0 补充 ================= -->
+<h2>环节 0（补充）· 场景定位与教学价值</h2>
+<div class="card">
+  <p><b>场景归类</b>：<span class="tag ph">校园生活</span> 健康提醒类（便利服务 / 健康提醒）。守时药盒 S1 本身是一个可落地的作品，在教学中可作为"定时提醒类智能装置"的完整案例，覆盖从选型到联网看板的全链路。</p>
+  <p><b>一句话价值主张</b>：为需要按时服药 / 提醒的师生与家人，解决"到点忘吃、吃了没记录、家长不知道"的问题——用声光提醒 + 取药检测 + 局域网看板，把按时吃药变成可确认、可查看的日常习惯。</p>
+  <h4>技术点 → 教学点对照表（环节 4 的直接输入，全部来自已交付作品）</h4>
+  <table>
+    <thead><tr><th>作品里的技术点（出处）</th><th>学生能学到什么</th><th>难度</th></tr></thead>
+    <tbody>
+      <tr><td>四状态非阻塞主循环（main.cpp · CS-009/014）</td><td>摆脱 delay() 思维，用 millis() 状态机管理多任务</td><td>★★</td></tr>
+      <tr><td>UART 帧协议 AA+LEN+CRC16（protocol.h/c · CS-018/019）</td><td>可靠通信"帧头+长度+校验"三件套，理解为什么不能裸传</td><td>★★★</td></tr>
+      <tr><td>I2C 双设备共总线（0x3C + 0x68 · CS-017/ERR-025）</td><td>总线地址规划、超时保护、多设备排查</td><td>★★</td></tr>
+      <tr><td>供电树 18650→TP4056→MT3608→AMS1117（方案 1.3 · D-11）</td><td>按负载需求分级供电：充电 / 升压 / 稳压各管什么</td><td>★★</td></tr>
+      <tr><td>深睡 + 60s 定时唤醒 + AO3400 电源门控（D-07/D-09 · CS-070/071）</td><td>电池产品的省电三板斧与占空比计算</td><td>★★★</td></tr>
+      <tr><td>TCRT5000 反射检测"有药→无药"边沿（D-06）</td><td>光电检测原理与边沿判定抗抖动</td><td>★★</td></tr>
+      <tr><td>失效安全默认态 + 错误码枚举（CS-020/023）</td><td>上电安全态、错误不静默的工程可靠性思维</td><td>★★</td></tr>
+      <tr><td>HTTP API /api/status·plan·log + 网页看板（模板 23）</td><td>设备与网页的数据互通，fetch 超时与输入校验</td><td>★★</td></tr>
+    </tbody>
+  </table>
+  <p class="note">说明：原对话未出现"校园/竞赛"场景词，按旧版流程未强制走环节 0；本次因生成教学资源需要场景锚点，补走轻量环节 0。场景与价值主张如需调整（如改为"教育治理·健康数据采集"），告诉我即可重出本页。</p>
+
+  <h4 id="valpref">应用价值预检（教学应用四维度 · 强弱项如实标注）</h4>
+  <table>
+    <thead><tr><th>维度</th><th>当前状态（本作品实测）</th><th>强弱</th><th>补强建议</th></tr></thead>
+    <tbody>
+      <tr><td>主题贴合度</td><td>踩中"校园生活·健康提醒"真实痛点（师生/家人按时服药），有明确使用者与使用场景；教学锚点完整（技术点-教学点对照表 8 条）</td><td><span class="tag ok">强</span></td><td>保持；若学校有校医室/慢病学生真实需求可做一次用户访谈记录，把"真实"升级为"实证"</td></tr>
+      <tr><td>技术完成度</td><td>方案/固件/看板/3D 成品六环节全交付，代码按 CS 规范逐条自检；但固件未实机编译烧录（环境无工具链），WS2812B 电平与续航为待实测口径</td><td><span class="tag s2">中</span></td><td>使用者侧 <code>pio run</code> 实测编译烧录一次并把报错回填到排查表；电平临界加 74AHCT125 实测验证</td></tr>
+      <tr><td>创新性</td><td>取药自动确认（边沿判定+门控采样）、决策全程可追溯（D-01~D-13 带知识库出处）、3D↔2D↔BOM 三方联动教学成品</td><td><span class="tag ok">强</span></td><td>保持；进阶可加"多盒家长端汇总"或 BLE 网关推送做差异化</td></tr>
+      <tr><td>呈现效果</td><td>5 秒封面幕+爆炸拆解+聚焦扫描可现场演示；看板离线演示模式无需设备；浅读/深读适配不同受众</td><td><span class="tag ok">强</span></td><td>演示前先在演示机缓存 Three.js（CDN 容灾已备三源）；30 秒价值主张措辞按 4.5 演示要点由学生自己组织</td></tr>
+    </tbody>
+  </table>
+  <p class="note">预检结论：四维度无"弱"项；唯一"中"项（技术完成度）卡在"固件未实机验证"，已如实标注并给出补强动作——不谎报为"已验证"。此表为环节 0 的强制预检产物，供教师评估作品教学应用价值时参考；<b>只辅助不考核，不给作品打分</b>。</p>
+</div>
+
+<!-- ================= 4.1 教案 ================= -->
+<h2>4.1 教案（1 课时 · 45 分钟）</h2>
+<div class="card">
+  <p><b>课题</b>：从一句想法到可交付作品——守时药盒的设计与实现　|　<b>适用对象</b>：高中信息科技 / 通用技术、职校电子类、竞赛社团（默认；如面向初中请告知，我降一档）</p>
+  <p><b>课前准备</b>：投影《守时药盒S1-成品可视化.html》与《方案与过程回执.html》；每组一套任务单器材（见 4.3，与 BOM 完全一致）；学生机装好 PlatformIO。</p>
+
+  <h3>教学目标（三维）</h3>
+  <table>
+    <thead><tr><th>维度</th><th>目标（对应技术点-教学点对照表）</th></tr></thead>
+    <tbody>
+      <tr><td>知识</td><td>说出定时提醒装置的五要素组成（K1）；解释供电树为什么分 5V / 3.3V 两轨（K3）；说出帧协议"帧头+长度+校验"的作用（K9）</td></tr>
+      <tr><td>技能</td><td>会用 millis() 状态机改写 delay() 程序（K6）；会按接线图连接 I2C 双设备并用地址区分（K4）；会执行 7 项自检（K11）</td></tr>
+      <tr><td>素养</td><td>体会"决策要有出处"（<a href="守时药盒S1-方案与过程回执.html#d-01">D-01~D-13 决策表</a>）；建立"查不到就明说、风险如实标注"的工程诚信（如 WS2812B 电平待实测 D-12）；理解辅助工具不替代人的判断</td></tr>
+    </tbody>
+  </table>
+
+  <h3>教学流程（45 分钟 · 扫读卡 → 详细教案见下方时间轴）</h3>
+  <div class="flow-strip" id="flowStrip"></div>
+  <div class="timeline">
+    <div><div class="tl-t">导入（5 min）｜从生活痛点到系统需求</div>
+      <div class="tl-d">提问："家里老人到点忘记吃药，怎么知道他吃没吃？"展示 3D 成品整机视图。引导学生把一句想法拆成 P0/P1/P2（对照方案 1.1：提醒=声+屏+灯、确认=按键或检测、记录=NVS 日志、看板=局域网）。<b>落点</b>：需求分级思维（K1）。</div></div>
+    <div><div class="tl-t">展开（12 min）｜三个核心机制讲透</div>
+      <div class="tl-d">① 供电树：画 18650→TP4056→MT3608→AMS1117 链路，追问"为什么 WS2812B 和蜂鸣器吃 5V、主控吃 3.3V"（K3，引 D-11）；② 非阻塞状态机：白板演 ST_ALARM 里蜂鸣节奏如何用 millis() 表达，对比 delay() 版为什么"卡"（K6，引 CS-009）；③ 帧协议：写出 AA | LEN | DATA | CRC 结构，算一次 CRC16 位运算演示（K9，引模板 22）。每个机制都回指决策表编号。</div></div>
+    <div><div class="tl-t">实践（20 min）｜分层任务（学生按水平选层）</div>
+      <div class="tl-d">按 4.3 任务单执行：基础层点亮"该吃哪格"灯效；进阶层跑通"屏幕显示 + 按键确认 + 日志"；挑战层做取药检测与帧协议下发。教师巡检时用各层"失败排查指引"提问而非直接给答案（ERR 编号让学生自己查）。</div></div>
+    <div><div class="tl-t">总结（8 min）｜决策复盘 + 诚信教育</div>
+      <div class="tl-d">抽 3 条决策（D-04 主控选 S3 弃 C3、D-09 弃 RTC 中断改轮询、D-12 电平临界如实标注）让学生讨论"如果是你会怎么选、为什么"。收束到两句话：<b>每个选择要有出处；查不到的要说查不到。</b>布置课后：完成评测题 + 自评表（4.4）。</div></div>
+  </div>
+
+  <h3>重点与难点</h3>
+  <table>
+    <thead><tr><th>类型</th><th>内容</th><th>突破策略</th></tr></thead>
+    <tbody>
+      <tr><td>重点</td><td>非阻塞状态机（K6）与供电树（K3）</td><td>用成品 3D 爆炸图 + 供电拓扑图双视图对照讲</td></tr>
+      <tr><td>难点</td><td>CRC16 位运算与帧边界（K9）</td><td>先手动算一个字节的三次移位，再上 protocol.c 全函数；用"两端表不一致就通不了"反推为何要统一实现</td></tr>
+      <tr><td>易错</td><td>I2C 双设备混淆地址（K4）；GPIO 乱选脚（K5）</td><td>让学生先跑 I2C 扫描确认 0x3C/0x68 都在，再谈"为什么不能撞地址"（ERR-025）</td></tr>
+    </tbody>
+  </table>
+  <p class="note">课时说明：技能约定默认 45 分钟一课时。本教案为 1 课时精讲版；若需要 2 课时（把实践拆成两节、加看板联调），告诉我即可扩展。</p>
+</div>
+
+<!-- ================= 4.2 知识点 ================= -->
+<h2>4.2 知识点拆解（12 个 · 由浅入深）</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>#</th><th>知识点</th><th>难度 / 环节</th><th>是什么 + 在本作品里用在哪（出处）</th></tr></thead>
+    <tbody>
+      <tr id="k-01"><td>K1</td><td>系统组成五要素</td><td><span class="tag s1">★</span>选型</td><td>主控/感知/执行/电源/结构五块拼系统——药盒=ESP32-S3 + OLED/TCRT/按键 + 蜂鸣器/WS2812B + 18650 链 + 3D 打印壳（方案 1.1/1.3）</td></tr>
+      <tr id="k-02"><td>K2</td><td>主控选型逻辑</td><td><span class="tag s1">★</span>选型</td><td>按 IO 数量、供电、无线需求选型——本设计用 13 个 IO 且要扩展余量，选 S3（¥15–30）弃 C3（¥10–20），C3 是降本备选（选型对比表、D-04、MAT-007/008）</td></tr>
+      <tr id="k-03"><td>K3</td><td>供电树分级</td><td><span class="tag s2">★★</span>选型</td><td>电池→充电→升压→稳压各管一段——5V 喂 WS2812B/蜂鸣器，3.3V 喂射频主控（射频峰值 ≥500mA），两级效率约 56% 已如实标注（供电拓扑、D-11、MAT-106/107/003）</td></tr>
+      <tr id="k-04"><td>K4</td><td>I2C 总线与地址规划</td><td><span class="tag s2">★★</span>接线</td><td>一总线挂多设备靠地址区分——OLED 0x3C 与 DS3231 0x68 共 SDA/SCL（GPIO8/9），加 20ms 超时防卡死（接线图 NODES、CS-017、ERR-025）</td></tr>
+      <tr id="k-05"><td>K5</td><td>引脚避让规则</td><td><span class="tag s2">★★</span>接线</td><td>strapping（GPIO0/45/46）、USB（19/20）、Flash/PSRAM（26–37）不能乱用——config.h 引脚表逐脚注释了避让原因（CS-064）</td></tr>
+      <tr id="k-06"><td>K6</td><td>非阻塞状态机</td><td><span class="tag s2">★★</span>代码</td><td>用 millis() 计时替代 delay()——ST_BOOT→ST_ALARM→ST_RESOLVED→ST_IDLE 四态轮转，蜂鸣 600ms 开/600ms 停就是状态内计时（main.cpp、CS-009/014/043）</td></tr>
+      <tr id="k-07"><td>K7</td><td>按键消抖</td><td><span class="tag s1">★</span>代码</td><td>机械按键 20ms 判稳——pollButton() 记录电平变化时刻，稳定 20ms 才认（模板 2、CS-016）</td></tr>
+      <tr id="k-08"><td>K8</td><td>低功耗三板斧</td><td><span class="tag s3">★★★</span>代码</td><td>深睡 + 定时唤醒 + 负载门控——60s 唤醒比对计划（D-09）、AO3400 只在采样 4ms 给 TCRT 供电（占空比＜1%，D-07）；日均约 150mAh → 约 2 周续航（估算口径已注明）</td></tr>
+      <tr id="k-09"><td>K9</td><td>UART 帧协议与 CRC</td><td><span class="tag s3">★★★</span>协议</td><td>帧头 AA + 长度 LEN + 载荷 + CRC16-CCITT——长度先验上限防溢出（CS-090），CRC 用位运算实现避免两端查表不一致（protocol.h/c、模板 22 及注意事项①）</td></tr>
+      <tr id="k-10"><td>K10</td><td>反射式检测与边沿判定</td><td><span class="tag s2">★★</span>测试</td><td>TCRT5000 2–30mm 反射测"有药→无药"——用边沿（前一拍有、这一拍无）而非单次电平，滤抖动；深色胶囊反光弱是已知限制（D-06、接线图 sensor 节点）</td></tr>
+      <tr id="k-11"><td>K11</td><td>失效安全与错误码</td><td><span class="tag s2">★★</span>代码</td><td>上电先置安全态（蜂鸣器关/LED 灭/传感器断电，CS-020）、错误给枚举码不静默（CS-023，ERR_NONE~ERR_LOW_BATT 八个）、电池 3.3V 以下拒工作（config.h ErrCode）</td></tr>
+      <tr id="k-12"><td>K12</td><td>设备-网页数据互通</td><td><span class="tag s2">★★</span>协议</td><td>唤醒窗口内提供 /api/status·/api/plan·/api/log 三个接口，网页 fetch 带 2.5s 超时 + 输入校验（main.cpp HTTP 段、看板模板 23、CS-089/027）</td></tr>
+    </tbody>
+  </table>
+  <p class="note">出处核对方式：每条知识点都能在《方案与过程回执》对应章节、《成品可视化》接线页/BOM 页、或固件源码文件中直接找到；查找路径已写在"出处"栏。</p>
+</div>
+
+<!-- ================= 4.3 任务单 ================= -->
+<h2>4.3 分层实验任务单</h2>
+<div class="card">
+  <p class="note">统一说明：三层任务的器材均取自成品 BOM（型号完全一致）；实验接线对照《成品可视化》接线页执行。任务单不引入 BOM 之外的新器件。</p>
+
+  <h3>任务阶梯（扫读卡 · 点卡片直达对应任务层）</h3>
+  <div class="task-ladder" id="taskLadder"></div>
+
+  <h3 id="task-basic">基础层（★ · 全员必做）｜点亮"该吃哪一格"</h3>
+  <details><summary>任务目标 / 步骤 / 器材 / 验收 / 排查</summary>
+    <div class="body">
+      <p><b>目标</b>：让指定格的 WS2812B 以呼吸效果亮起，理解"灯位即格位"的交互设计（对应 K1/K6）。</p>
+      <p><b>器材（与 BOM 一致）</b>：ESP32-S3-WROOM-1（MAT-007）、WS2812B（MAT-139）×1、0805 330Ω 电阻（MAT-001）、杜邦线（MAT-032）。</p>
+      <p><b>步骤</b>：① 按接线图把 WS2812B DIN 经 330Ω 接 GPIO4，VDD 接 5V、VSS 接 GND；② 新建 PlatformIO 工程粘贴下方代码；③ 烧录后观察呼吸效果并改色。</p>
+<pre>#include &lt;Arduino.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+Adafruit_NeoPixel led(4, 4, NEO_GRB + NEO_KHZ800);   /* 4 灯串联，DIN=GPIO4（config.h 同款引脚） */
+void setup() { led.begin(); led.setBrightness(48); }
+void loop() {
+  float k = 0.5f + 0.5f * sinf(millis() / 420.0f);    /* 呼吸：与 main.cpp ledBreathe 同款公式 */
+  led.setPixelColor(0, led.Color((uint8_t)(255*k), (uint8_t)(159*k), (uint8_t)(28*k)));
+  led.show(); delay(20);
+}</pre>
+      <p><b>验收标准</b>：编译零报错、0 号灯呼吸渐亮渐暗、改一处色值能换色并说明 GRB 顺序影响。<b>流程自检</b>对照模板库 7 项清单执行（编译/版本号/引脚注释）；WS2812B 灯效在测试用例库无对应 TC 条目，本判据为任务单自定义，如实注明。</p>
+      <p><b>失败排查指引</b>：① 编译报未定义 → 库没装/头文件缺（对照 ERR-022"编译报未定义"的排查顺序）；② 灯全黑 → 先量 5V 再查 DIN 是否串了电阻、GRB/RGB 顺序；③ 颜色错乱 → NEO_GRB 与实物顺序不符（模板 15.6）。</p>
+    </div>
+  </details>
+
+  <h3 id="task-adv">进阶层（★★ · 多数学生）｜跑通"显示 + 确认 + 记录"闭环</h3>
+  <details><summary>任务目标 / 步骤 / 器材 / 验收 / 排查</summary>
+    <div class="body">
+      <p><b>目标</b>：OLED 显示时间与格号、按键确认后串口输出一条服药记录，体会"提醒-确认-落账"链路（对应 K4/K6/K7/K11）。</p>
+      <p><b>器材（与 BOM 一致）</b>：基础层全套 + SSD1306 0.96″ OLED（MAT-043）+ DS3231 模块（MAT-042）+ 6×6 轻触按键 ×1（库外，与成品 BOM 同款标注）。</p>
+      <p><b>步骤</b>：① I2C 双设备共总线接 GPIO8(SDA)/GPIO9(SCL)；② 跑 I2C 扫描确认 0x3C 与 0x68 同时在线；③ 用模板 10 显示时间（RTClib 读 DS3231）；④ 按模板 2 加按键消抖，按下后串口打印 <code>[LOG] slot=1 status=1</code>。</p>
+      <p><b>验收标准</b>：扫描同时发现 0x3C/0x68（引 <span class="tag lib">TC-I2C-002</span> 多设备共存判据）；OLED 正常显示时间（引 <span class="tag lib">TC-OLED-002</span>）；RTC 读数与手机时间一致（引 <span class="tag lib">TC-RTC-002</span>）；按键单次按下只记一条（消抖生效）。</p>
+      <p><b>失败排查指引</b>：① OLED 白屏 → 先查 begin() 返回值与对比度（<span class="tag lib">ERR-016</span>）；② 扫描只出一个地址 → 逐个断开定位是接线还是地址撞车（<span class="tag lib">ERR-025</span>、<span class="tag lib">ERR-003</span>）；③ 按一次记多条 → 消抖窗口不够长（CS-016）；④ 串口乱码 → 波特率 115200 不匹配（<span class="tag lib">ERR-004</span>）。</p>
+    </div>
+  </details>
+
+  <h3 id="task-chal">挑战层（★★★ · 学有余力）｜取药检测 + 帧协议下发计划</h3>
+  <details><summary>任务目标 / 步骤 / 器材 / 验收 / 排查</summary>
+    <div class="body">
+      <p><b>目标</b>：用门控供电的 TCRT5000 判"有药→无药"边沿，并通过 UART1 帧协议下发服药计划——把作品最两个硬核点（K8/K9/K10）亲手跑通。</p>
+      <p><b>器材（与 BOM 一致）</b>：进阶层全套 + TCRT5000（MAT-040）×1 + AO3400（MAT-087）+ 0805 1kΩ（MAT-001）+ 有源蜂鸣器（库外）+ S8050（MAT-088）。</p>
+      <p><b>步骤</b>：① TCRT 的 VCC 经 AO3400 接 3.3V，栅极接 GPIO14（门控，CS-070）；② DO 接 GPIO10，采样前 GPIO14 拉高 4ms 再读；③ 用 protocol.c 的 frame_build 组一帧 CMD_SET_PLAN（0x03）从 GPIO17 发出，回环到 GPIO18 用 frame_parse 解析并校 CRC；④ CRC 故意改错一位，观察帧被丢弃。</p>
+      <p><b>验收标准</b>：拿走/放回药片串口各打印一次边沿事件（不重复触发）；帧协议回环解析成功且改错位后被丢弃（引 <span class="tag lib">TC-UART-002</span> 帧协议判据）；门控前后测 TCRT 支路电流验证占空比（引 <span class="tag lib">TC-PWR-002</span> 电源判据思路）。</p>
+      <p><b>失败排查指引</b>：① 两端 CRC 对不上 → 检查是否一端查表一端位运算（模板 22 注意事项①，库内条目）；② 检测重复触发 → 采样周期内多次抖动，改边沿判定（K10）；③ 深色胶囊检不到 → 已知器件限制（D-06），调抬高距离或换机械开关，如实记录不硬凑；④ 蜂鸣器直驱发烫/IO 发热 → 必须回到 S8050 低边驱动（K3；库外经验 · 未提供来源）；⑤ ADC 读数跳变 → 多次采样平均（<span class="tag lib">ERR-027</span>）。</p>
+    </div>
+  </details>
+</div>
+
+<!-- ================= 4.4 出题组卷 ================= -->
+<h2>4.4 出题组卷（题库底稿 + 在线作业卷）</h2>
+<div class="card">
+  <p class="note" style="margin:0 0 10px">📄 <b>在线判分版作业卷</b>（学生用：自动判分 + 逐题解析 + 知识点正确率 + A4 打印）：<a href="守时药盒S1-作业卷.html">守时药盒S1-作业卷.html</a>。本节为教师版题库底稿（含参考答案与判分点），题目与作业卷同源；作业卷另补充 K1 / K4 / K12 直接考题，补齐纸质版覆盖缺口（见 4.7 覆盖看板）。</p>
+  <h3>题目速览卡（点击卡定位知识点详情 · 完整题面与参考答案见下方题库底稿）</h3>
+  <div class="quiz-cards" id="quizCards"></div>
+  <h3>一、客观题（选择 4 + 判断 3）</h3>
+  <ol>
+    <li><b>（单选 · K2 · ★）</b>本作品主控选 ESP32-S3-WROOM-1 而非 ESP32-C3-MINI-1，最主要依据是：<br>A. S3 便宜　B. S3 主频一定更快所以任何项目都该选它　C. 本设计需要 13 个 IO 且留扩展余量，C3 是省 10 元的降本备选　D. C3 不支持 WiFi</li>
+    <li><b>（单选 · K5 · ★★）</b>下列哪组 GPIO 在 ESP32-S3 上<b>不应</b>作普通 IO 使用：<br>A. GPIO8/9　B. GPIO10–13　C. GPIO26–37（Flash/PSRAM）　D. GPIO17/18</li>
+    <li><b>（单选 · K3 · ★★）</b>蜂鸣器（峰值约 30mA）的正确驱动方式：<br>A. GPIO 直接灌电流　B. 经 S8050 低边开关 + 1kΩ 基极电阻　C. 并联在 LED 上　D. 接 3.3V 常亮</li>
+    <li><b>（单选 · K8 · ★★★）</b>下列哪一项<b>不是</b>本作品的省电手段：<br>A. 60s 定时唤醒比对计划　B. AO3400 给 TCRT 供电做门控　C. 把 OLED 常亮对比度拉满　D. 无事立即回深睡</li>
+    <li><b>（判断 · K9 · ★★）</b>UART 通信中 CRC 校验失败的帧应整帧丢弃并向对端回错误码。（　）</li>
+    <li><b>（判断 · D-12 · ★★）</b>WS2812B 用 5V 供电时，ESP32 的 3.3V 数据电平在所有批次上都绝对可靠。（　）</li>
+    <li><b>（判断 · K6 · ★）</b>非阻塞编程意味着程序里完全不能出现任何形式的短暂延时。（　）</li>
+  </ol>
+
+  <h3>二、简答与实操</h3>
+  <ol start="8">
+    <li><b>（简答 · K3 · ★★）</b>画出本作品供电树，说明 5V 轨与 3.3V 轨各喂哪些负载、为什么主控必须经 AMS1117 而不能吃 5V。</li>
+    <li><b>（简答 · K10 · ★★）</b>"有药→无药"为什么用边沿判定而不是单次读一次电平？什么场景下这套方案会失效，失效了怎么办？</li>
+    <li><b>（实操 · K6/K7/K11 · ★★）</b>完成基础层任务：编译零报错、呼吸灯效正确、串口日志打印固件版本号；随后对照 7 项自检清单逐条打勾并截图提交。</li>
+  </ol>
+
+  <details><summary>参考答案与判分点（点击展开）</summary>
+    <div class="body">
+      <p>1. <b>C</b>——选型看需求（IO/供电/扩展），价格是次要项；A 反了，B 是"唯参数论"陷阱，D 错（C3 支持 WiFi）。<br>
+      2. <b>C</b>——Flash/PSRAM 专用；GPIO0/45/46 strapping 同样要避让（config.h 注释）。<br>
+      3. <b>B</b>——30mA 超出 IO 安全灌电流，低边开关是标准做法（K3）。<br>
+      4. <b>C</b>——OLED 常亮高对比度是耗电大户，与省电目标相反。<br>
+      5. <b>√</b>——CS-019/090：CRC 失败丢帧并回 RSP_ERROR（0x83）。<br>
+      6. <b>×</b>——5V 供电时数据高电平门限 0.7×VDD≈3.5V，3.3V 处于临界、存在批次差异，作品里如实标为"待实测"，备选 74AHCT125（库外）。<br>
+      7. <b>×</b>——非阻塞指的是不用长 delay 卡主流程；采样前给传感器 4ms 上电稳定这类短延时是允许的（TCRT_PWR_SETTLE_MS=4）。<br>
+      8. 判分点：链路完整（USB-C→TP4056→18650→MT3608→5V 轨→AMS1117→3.3V 轨）；5V 喂 WS2812B+蜂鸣器、3.3V 喂主控/OLED/DS3231/TCRT；主控不能吃 5V 因为模组供电 3.0–3.6V（hw-esp32-s3-wroom-1 条目）。<br>
+      9. 判分点：单次电平受抖动/临时遮挡影响，边沿（前一拍有、这一拍无）才能确认"事件发生"；失效场景=深色胶囊反光弱或药片贴壁；对策=抬高传感器距离/换机械开关，并如实记录限制。<br>
+      10. 判分点：编译零错、呼吸节奏与 main.cpp 公式一致（420ms 周期）、日志含 v1.2.0、自检表 7 项全勾且第 5 项引脚注释与接线一致。</p>
+    </div>
+  </details>
+
+  <h3>评审自评勾选表（辅助自评 · 不替代教师评审）</h3>
+  <table>
+    <thead><tr><th>维度</th><th>可勾选判据（每维度 3 条）</th></tr></thead>
+    <tbody>
+      <tr><td>方案合理性</td><td>□ 我能说出每个选型的出处（MAT-/hw- 编号）　□ 供电树能对上负载清单　□ 需求按 P0/P1/P2 分过级</td></tr>
+      <tr><td>实现完成度</td><td>□ 固件编译零报错且版本号可见　□ 我完成的任务层全部验收判据通过　□ 引脚接线与接线图逐脚一致</td></tr>
+      <tr><td>展示与表达</td><td>□ 能用 3D 成品演示整机↔爆炸并讲解结构　□ 能指着自己的接线讲一条完整信号链　□ 能回答"为什么这么选"至少 3 条决策</td></tr>
+      <tr><td>过程规范性</td><td>□ 遇到查不到的参数我标注了"查不到/库外"　□ 我的失败排查记录带 ERR 编号或"库外"标记　□ 我没有把"待实测"写成"已验证"</td></tr>
+    </tbody>
+  </table>
+  <p class="note">此表用于学生课前/课后自评与师生对话，不生成答辩稿、不代写陈述，符合技能"只辅助不考核、不替学生答辩"约定。</p>
+</div>
+
+<!-- ================= 4.5 评测与价值预检 ================= -->
+<h2>4.5 评测与价值预检（四维度自评 · 只辅助不考核）</h2>
+<div class="card">
+  <h3>学生自评题（4 道 · 检验"学到了没"，无排名无评语）</h3>
+  <ol>
+    <li><b>（单选）</b>用自己的话说：这个药盒解决了什么人的什么问题？——A. 学生忘记交作业　B. 需要按时服药的人忘记吃/没记录/家人不知道　C. 老师点名太慢　D. 宿舍熄灯提醒</li>
+    <li><b>（单选）</b>下面哪件事是这个药盒<b>做不到</b>的？——A. 到点亮灯响铃　B. 记录已服/漏服　C. 判断药该不该吃（医疗建议）　D. 手机看板看记录</li>
+    <li><b>（简答）</b>不看笔记，你能向同学说出供电树"为什么要分 5V 和 3.3V 两轨"吗？（提示：看 K3）</li>
+    <li><b>（简答）</b>如果家人问"你怎么知道它记的服药记录是靠谱的"，你会用哪两条证据回答？（提示：帧协议 CRC / NVS 掉电不丢）</li>
+  </ol>
+  <p class="note">参考要点：1=B；2=C（作品边界：提醒+记录，不做医疗判断，见回执 1.1 软硬件边界）；3 参 K3（5V 喂灯/蜂鸣器，3.3V 喂射频主控，模组供电 3.0–3.6V）；4 参 K9（CRC 校验丢弃坏帧）+ K11（NVS 掉电不丢 40 条）。学生自评题与 4.4 题库同源不同用途：题库用于课堂评测，自评题用于课后自查。</p>
+
+  <h3>四维度价值自评表（与环节 0 预检同维度 · 当前状态 + 补强建议）</h3>
+  <table>
+    <thead><tr><th>维度</th><th>我现在的状态（自填）</th><th>补强建议（对照本作品交付物）</th></tr></thead>
+    <tbody>
+      <tr><td>主题贴合度</td><td>□ 能说清为谁解决什么问题　□ 能举一个真实使用场景</td><td>弱则补：回读教学资源包环节 0 价值主张与场景归类；用 30 秒向家人复述一遍痛点</td></tr>
+      <tr><td>技术完成度</td><td>□ 至少完成一层任务单且验收通过　□ 能跑通演示（3D 成品或看板）</td><td>弱则补：先做 4.3 基础层点亮呼吸灯，再看挑战层取药检测；固件编译实测一次</td></tr>
+      <tr><td>创新性</td><td>□ 能说出 2 条与普通定时器的差异　□ 能指出 1 条决策出处（D-xx）</td><td>弱则补：读回执 4.1 决策表的 D-06/D-07/D-09；对比"普通闹钟"找差异点</td></tr>
+      <tr><td>呈现效果</td><td>□ 3 分钟内演示完提醒-取药-记录-看板链路　□ 能回答"为什么这么选"×3</td><td>弱则补：用下方演示脚本骨架练 2 遍；打开浅读模式给自己讲一遍每个结论速读</td></tr>
+    </tbody>
+  </table>
+  <p class="note">此表只给"当前状态 + 补强建议"，<b>不打分、不排名、不替学生答辩</b>；四维度与环节 0 应用价值预检同源，学生可自查弱在哪一维、按建议补强。</p>
+
+  <h3>演示要点（演示脚本骨架 + 30 秒价值主张要点）</h3>
+  <ol>
+    <li><b>开场 30 秒</b>：先说"谁-痛点-怎么做"（价值主张要点：需要按时服药的师生与家人 / 到点忘吃、吃了没记录、家人不知道 / 声光提醒 + 取药检测 + 局域网看板）——措辞用自己的话组织，不照念。</li>
+    <li><b>链路演示 90 秒</b>：封面幕进入 → 3D 爆炸拆解（结构→控制→传感→供电分层讲）→ 接线图点一条真实信号链（如 TCRT GPIO10→门控 GPIO14）→ 看板看服药记录。</li>
+    <li><b>决策交代 30 秒</b>：挑 3 条决策讲"为什么"（推荐 D-04 主控选型 / D-09 轮询弃中断 / D-06 取药检测限制如实标注）。</li>
+    <li><b>收尾 20 秒</b>：说边界（提醒+记录，不做医疗判断；固件已按规范自检但未实机编译，如实说明）。</li>
+  </ol>
+  <p class="note">脚本只给骨架与要点，<b>措辞由学生自己组织</b>；演示要点帮学生讲清"解决了什么教学问题"，不生成答辩稿、不替学生答辩。</p>
+</div>
+
+<!-- ================= 4.6 反向学习路径 ================= -->
+<h2>4.6 反向学习路径（从"想搞懂的现象"倒查前置知识）</h2>
+<div class="card">
+  <p>下表把 4.7 学习地图的依赖链<b>倒过来读</b>：先选一个你想搞懂的最终现象，再按"建议学习顺序"从左往右补齐前置。所有链条与学习地图连线一一对应，无编造依赖。</p>
+  <table>
+    <thead><tr><th>你想搞懂的现象</th><th>对应知识点</th><th>倒查依赖链（← 表示"需要先会"）</th><th>建议学习顺序（从左到右）</th></tr></thead>
+    <tbody>
+      <tr><td>网页看板怎么拿到服药记录</td><td>K12</td><td>K12 ← K9、K8；K9 ← K6；K8 ← K3、K6；K6 / K3 ← K2；K2 ← K1</td><td>K1 → K2 → K3 → K6 → K8 → K9 → K12</td></tr>
+      <tr><td>为什么约两周才充一次电</td><td>K8</td><td>K8 ← K3、K6；K6 / K3 ← K2；K2 ← K1</td><td>K1 → K2 → K3 → K6 → K8</td></tr>
+      <tr><td>取药为什么能自动确认</td><td>K10</td><td>K10 ← K5、K8；K5 ← K2；K8 ← K3、K6；K6 / K3 ← K2；K2 ← K1</td><td>K1 → K2 → K3 → K5 → K6 → K8 → K10</td></tr>
+      <tr><td>串口下发计划为什么不丢帧</td><td>K9</td><td>K9 ← K6；K6 ← K2；K2 ← K1</td><td>K1 → K2 → K6 → K9</td></tr>
+      <tr><td>到点为什么只提醒、不乱响</td><td>K6 / K7 / K11</td><td>K7 / K11 ← K6；K11 ← K3；K6 / K3 ← K2；K2 ← K1</td><td>K1 → K2 → K3 → K6 → K7 / K11</td></tr>
+    </tbody>
+  </table>
+  <p class="note">用法示例：学生问"看板数据哪来的"，教师沿第 1 行倒查即可定位卡点在 K9 帧协议还是 K8 唤醒窗口；再对照 4.4 题库与在线作业卷的对应题目巩固。</p>
+</div>
+
+<!-- ================= 4.7 覆盖看板 + 2D 学习地图 ================= -->
+<h2>4.7 知识点覆盖看板 + 2D 学习地图（交互）</h2>
+<div class="card">
+  <h3>覆盖看板（12 个知识点 × 引用位置 · 缺口如实标注）</h3>
+  <div class="covgrid" id="covgrid"></div>
+  <p class="note">统计口径：逐条核对本包与《成品可视化》《作业卷》中的真实引用位置；"缺口"指该知识点在对应交付物中没有直接题目或段落——属如实标注而非遗漏，其中纸质评测题的缺口已由在线作业卷补齐。点击卡片可在下方地图中定位该知识点。</p>
+
+  <h3 style="margin-top:16px">2D 学习地图（点节点侧滑弹详情 → 内含概念/为什么/前置/关联零件与任务，可标记学习状态；滚轮缩放 / 拖拽平移 / ＋－复位）</h3>
+  <div id="kmapWrap">
+    <div id="kmtop">
+      <span>知识点总数 <b>12</b></span>
+      <span>已掌握 <b id="kmtopDone">0</b></span>
+      <span>学习中 <b id="kmtopDoing">0</b></span>
+      <span class="dist">难度分布：<i style="background:#3ddc84"></i>★ ×3<i style="background:#ffb648"></i>★★ ×7<i style="background:#ff6b6b"></i>★★★ ×2</span>
+      <span style="flex:1"></span>
+      <div class="vswitch" id="vswitchMap" role="group" aria-label="地图视图切换（路径图看先后顺序，思维导图看知识全貌）">
+        <button data-v="path" class="on">路径图</button>
+        <button data-v="mind">思维导图</button>
+      </div>
+      <div class="vswitch" id="vswitchDim" role="group" aria-label="维度切换（默认 2D，3D 仅供把玩）">
+        <button data-d="2d" class="on">2D</button>
+        <button data-d="3d">3D</button>
+      </div>
+      <button id="unlockAll" class="kmbtn" aria-pressed="false" title="自由浏览：跳过前置解锁顺序（仅浏览辅助，不改变学习记录）">🔓 自由浏览</button>
+    </div>
+    <svg id="kmapSvg" viewBox="0 0 1180 620" role="img" aria-label="知识点依赖关系学习地图"></svg>
+    <div id="kmap3d" aria-label="知识点 3D 视图（球节点可旋转，点击查看详情）"><div class="k3d-hint">拖拽旋转 · 滚轮缩放 · 点击球节点看详情 · 默认建议用 2D</div></div>
+    <div id="kmap3d" aria-label="知识点 3D 视图（球节点可旋转，点击查看详情）"><div class="k3d-hint">拖拽旋转 · 滚轮缩放 · 点击球节点看详情 · 默认建议用 2D</div></div>
+    <div id="kcard"></div>
+    <div id="kmapBar">
+      <span class="lg"><i style="background:#3ddc84;border-radius:50%"></i>★ 球</span>
+      <span class="lg"><i style="background:#ffb648;border-radius:50%"></i>★★ 球</span>
+      <span class="lg"><i style="background:#ff6b6b;border-radius:50%"></i>★★★ 球</span>
+      <span class="lg"><i style="background:#34d399;height:3px;border-radius:2px;width:16px"></i>主干路径（推荐主线）</span>
+      <span class="lg"><i style="background:#5aa9ff;height:2px;border-radius:2px;width:16px"></i>依赖前置</span>
+      <span class="lg">🔒 前置未齐（前置标记「已掌握」后自动点亮解锁）</span>
+      <span class="lg">· 光点沿连线流动，方向即「先学前置、再学后置」</span>
+      <span style="flex:1"></span>
+      <span id="kmProg"></span>
+      <button data-op="in" aria-label="放大地图">＋</button><button data-op="out" aria-label="缩小地图">－</button><button data-op="reset" aria-label="复位地图视角">⌂ 复位</button>
+    </div>
+  </div>
+  <p class="note">依赖依据：节点编号与 4.2 表一一对应；箭头方向 = 从前置指向后置（先学左侧再学右侧）。主干路径 <b>K1 → K2 → K6 → K9 → K12</b> 是"从系统组成到数据互通"的推荐主线。学习状态仅保存在本机浏览器（localStorage），不上传、不参与任何评价。</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- 覆盖看板数据（逐条核对真实引用）---------- */
+  var COV = [
+    {id:"k-01", n:"K1 系统组成五要素", d:1, w:["教案·导入/知识目标","任务单·基础层","纸质题10（间接）","作业卷·题8"], gap:"纸质评测题无直接题（作业卷已补）"},
+    {id:"k-02", n:"K2 主控选型逻辑", d:1, w:["教案·总结(D-04)","纸质题1","作业卷·题1","成品页·概览创新点"]},
+    {id:"k-03", n:"K3 供电树分级", d:2, w:["教案·展开①","任务单·挑战层④","纸质题3/题8","作业卷·题3/题6/简答14","FAQ 锚链","成品页·图解供电拓扑"]},
+    {id:"k-04", n:"K4 I2C 总线与地址规划", d:2, w:["任务单·进阶层","接线图·NODES","排查·ERR-025","作业卷·题9"], gap:"纸质评测题与教案无直接段（作业卷已补）"},
+    {id:"k-05", n:"K5 引脚避让规则", d:2, w:["纸质题2","任务单·挑战层①","config.h 引脚注释","作业卷·题2","接线图"]},
+    {id:"k-06", n:"K6 非阻塞状态机", d:2, w:["教案·展开②","任务单·基础层","纸质题7/题10","作业卷·题7/实操16","FAQ 锚链","main.cpp"]},
+    {id:"k-07", n:"K7 按键消抖", d:1, w:["任务单·进阶层","纸质题10","作业卷·题11/实操16","模板 2"]},
+    {id:"k-08", n:"K8 低功耗三板斧", d:3, w:["教案·总结(D-09)","任务单·挑战层②","纸质题4","作业卷·题4","FAQ 锚链","成品页·图解供电拓扑","config.h"]},
+    {id:"k-09", n:"K9 UART 帧协议与 CRC", d:3, w:["教案·展开③","任务单·挑战层③④","纸质题5","作业卷·题8/简答15","protocol.h/c","排查·模板22注意①"]},
+    {id:"k-10", n:"K10 反射检测与边沿判定", d:2, w:["任务单·挑战层","纸质题9","作业卷·题12/简答15","FAQ 锚链","接线图·sensor 节点"]},
+    {id:"k-11", n:"K11 失效安全与错误码", d:2, w:["纸质题10","作业卷·题13/实操16","FAQ 锚链","config.h·ErrCode","main.cpp·安全态"]},
+    {id:"k-12", n:"K12 设备-网页数据互通", d:2, w:["FAQ 锚链","看板·模板23","main.cpp·HTTP 段","作业卷·题10"], gap:"纸质评测题无直接题（作业卷已补）"}
+  ];
+  var cg = document.getElementById("covgrid");
+  if (cg) cg.innerHTML = COV.map(function(c){
+    return '<div class="cov d'+c.d+'" id="cov-'+c.id+'" title="点击在地图中定位"><div class="t">'+c.n+'<i>'+"★".repeat(c.d)+' · 点击定位</i></div><div class="chips">'+
+      c.w.map(function(x){ return "<span>"+x+"</span>"; }).join("") +
+      (c.gap ? '<span class="gap">缺口：'+c.gap+"</span>" : "") + "</div></div>";
+  }).join("");
+
+  /* ---------- 2D 学习地图 ---------- */
+  var KN = [
+    {id:"k-01", n:"K1 系统组成",  nm:"系统组成五要素",     cx:130, cy:90,  d:1, g:"选型", pre:[],
+      def:"把硬件系统拆成主控、感知、执行、电源、结构五块来理解和搭建的方法。",
+      why:"先有全局图，才不会装到一半发现缺电源、接口不够或结构装不下。",
+      parts:["外壳/药仓","全 BOM 23 项"], tasks:[{t:"基础层（器材拼装）", h:"#task-basic"}],
+      desc:"主控/感知/执行/电源/结构五块拼系统——药盒 = ESP32-S3 + OLED/TCRT/按键 + 蜂鸣器/WS2812B + 18650 链 + 3D 打印壳。", src:"方案 1.1/1.3 · 教案 K1",
+      ip:{t:"intro", label:"3D 成品概览页 · 五要素分区（主控/感知/执行/电源/结构）"}},
+    {id:"k-02", n:"K2 主控选型",  nm:"主控选型逻辑",       cx:130, cy:230, d:1, g:"选型", pre:["k-01"],
+      def:"按 IO 数量、供电、无线、成本等需求挑主控芯片的方法。",
+      why:"主控选错返工代价最大——换板等于重新接线重写代码。",
+      parts:["ESP32-S3-WROOM-1"], tasks:[],
+      desc:"按 IO 数量、供电、无线需求选型——本设计用 13 个 IO 且留扩展余量，选 S3（¥15–30）弃 C3（¥10–20，降本备选）。", src:"选型对比表 · D-04 · MAT-007/008",
+      ip:{t:"intro", p:"esp32", label:"3D 零件 · ESP32-S3-WROOM-1 参数卡（飞近高亮）"}},
+    {id:"k-03", n:"K3 供电树",    nm:"供电树分级",         cx:130, cy:370, d:2, g:"选型", pre:["k-01"],
+      def:"把电池电压经充电、升压、稳压分级送到不同电压负载的供电链路设计。",
+      why:"电压不匹配轻则欠压复位、重则烧器件；大电流负载与射频主控必须分轨。",
+      parts:["18650","TP4056","MT3608","AMS1117"], tasks:[{t:"挑战层（④ 蜂鸣器驱动）", h:"#task-chal"}],
+      desc:"电池→充电→升压→稳压各管一段：5V 喂 WS2812B/蜂鸣器，3.3V 喂射频主控（峰值 ≥500mA）；两级效率约 56% 已如实标注。", src:"供电拓扑 · D-11 · MAT-106/107/003",
+      ip:{t:"diagram", p:"power", label:"成品图解页 · 供电拓扑（5V/3.3V 双轨）"}},
+    {id:"k-05", n:"K5 引脚避让",  nm:"引脚避让规则",       cx:400, cy:160, d:2, g:"接线", pre:["k-02"],
+      def:"ESP32-S3 上 strapping、USB、Flash/PSRAM 专用脚不能当普通 IO 的规则。",
+      why:"误用这些脚会导致无法启动、无法烧录或运行随机异常，且极难排查。",
+      parts:["ESP32-S3（config.h 引脚表）"], tasks:[{t:"挑战层（① 门控接线）", h:"#task-chal"}],
+      desc:"strapping（GPIO0/45/46）、USB（19/20）、Flash/PSRAM（26–37）不能乱用，config.h 引脚表逐脚注释避让原因。", src:"config.h · CS-064",
+      ip:{t:"code", label:"成品代码页 · config.h 引脚避让注释"}},
+    {id:"k-04", n:"K4 I2C 总线",  nm:"I2C 总线与地址规划", cx:400, cy:310, d:2, g:"接线", pre:["k-05"],
+      def:"两线（SDA/SCL）挂多设备、靠 7 位地址区分的总线协议。",
+      why:"不做地址规划，两个设备同地址会让总线整体挂死、全都读不到。",
+      parts:["SSD1306 OLED","DS3231"], tasks:[{t:"进阶层", h:"#task-adv"}],
+      desc:"一总线挂多设备靠地址区分：OLED 0x3C 与 DS3231 0x68 共 SDA/SCL（GPIO8/9），20ms 超时防总线卡死。", src:"接线图 NODES · CS-017 · ERR-025",
+      ip:{t:"signal", pr:"i2c", label:"成品信号层 · I2C 写 OLED 0x3C 位级波形"}},
+    {id:"k-06", n:"K6 状态机",    nm:"非阻塞状态机",       cx:670, cy:90,  d:2, g:"代码", pre:["k-02"],
+      def:"用 millis() 计时让多个任务并行推进、不互相卡住的程序结构。",
+      why:"一旦用长 delay 卡住主循环，蜂鸣、按键、取药检测会同时失灵。",
+      parts:["ESP32-S3","蜂鸣器","WS2812B ×4"], tasks:[{t:"基础层", h:"#task-basic"}],
+      desc:"millis() 计时替代 delay()：ST_BOOT→ST_ALARM→ST_RESOLVED→ST_IDLE 四态轮转，蜂鸣 600ms 开/600ms 停就是状态内计时。", src:"main.cpp · CS-009/014/043",
+      ip:{t:"code", label:"成品代码页 · main.cpp 四状态轮转段"}},
+    {id:"k-07", n:"K7 按键消抖",  nm:"按键消抖",           cx:670, cy:230, d:1, g:"代码", pre:["k-06"],
+      def:"机械按键触点抖动期间不采信、稳定 20ms 才认定一次按压的方法。",
+      why:"不消抖，按一次会被程序记成多条服药记录，账就错了。",
+      parts:["6×6 轻触按键"], tasks:[{t:"进阶层", h:"#task-adv"}],
+      desc:"机械按键 20ms 判稳：pollButton() 记录电平变化时刻，稳定 20ms 才认一次按下，单次按压只记一条。", src:"模板 2 · CS-016",
+      ip:{t:"code", p:"btn", label:"成品代码页 · pollButton() 消抖（含 3D 按键零件）"}},
+    {id:"k-08", n:"K8 低功耗",    nm:"低功耗三板斧",       cx:670, cy:370, d:3, g:"代码", pre:["k-03","k-06"],
+      def:"深睡 + 定时唤醒 + 负载电源门控三招组合的省电设计。",
+      why:"电池产品续航就是可用性——不省电两周就得拆壳充电。",
+      parts:["AO3400","TCRT5000 ×4"], tasks:[{t:"挑战层（② 门控采样）", h:"#task-chal"}],
+      desc:"深睡 + 60s 定时唤醒（D-09）+ AO3400 门控 TCRT（采样 4ms，占空比＜1%，D-07）；日均约 150mAh → 约 2 周续航（估算口径已注明）。", src:"D-07/D-09 · CS-070/071",
+      ip:{t:"wiring", p:"sensor", label:"成品接线页 · AO3400 门控 TCRT5000 支路"}},
+    {id:"k-11", n:"K11 失效安全", nm:"失效安全与错误码",   cx:670, cy:510, d:2, g:"代码", pre:["k-03","k-06"],
+      def:"上电先进入安全默认态、出错用枚举码上报不静默的设计原则。",
+      why:"上电乱响乱亮会吓到用户；错误被吞掉则永远查不出问题。",
+      parts:["蜂鸣器","WS2812B","18650 分压检测"], tasks:[{t:"基础层（7 项自检）", h:"#task-basic"}],
+      desc:"上电先置安全态（蜂鸣器关/LED 灭/传感器断电，CS-020），错误给枚举码不静默（CS-023），电池 3.3V 以下拒工作。", src:"config.h ErrCode · CS-020/023",
+      ip:{t:"code", label:"成品代码页 · config.h ErrCode 枚举与安全态"}},
+    {id:"k-09", n:"K9 帧协议",    nm:"UART 帧协议与 CRC",  cx:940, cy:160, d:3, g:"协议", pre:["k-06"],
+      def:"帧头 + 长度 + 载荷 + CRC16 校验的串口数据封装协议。",
+      why:"裸传数据一受干扰就把错账当真账；有帧与校验才能丢掉坏帧。",
+      parts:["UART1（GPIO17/18）"], tasks:[{t:"挑战层（③④ 帧协议）", h:"#task-chal"}],
+      desc:"帧头 AA + 长度 LEN + 载荷 + CRC16-CCITT；长度先验上限防溢出（CS-090），CRC 位运算实现避免两端查表不一致。", src:"protocol.h/c · 模板 22 注意事项①",
+      ip:{t:"signal", pr:"uart", label:"成品信号层 · UART 0xAA 帧位级波形"}},
+    {id:"k-10", n:"K10 检测边沿", nm:"反射检测与边沿判定", cx:940, cy:310, d:2, g:"测试", pre:["k-05","k-08"],
+      def:"用反射式红外检测遮挡变化、以边沿而非单次电平判定事件的方法。",
+      why:"单次电平分不清“临时遮挡”与“真的取药”，边沿才能确认事件发生。",
+      parts:["TCRT5000 ×4"], tasks:[{t:"挑战层", h:"#task-chal"}],
+      desc:"TCRT5000 2–30mm 反射判“有药→无药”：用边沿（前一拍有、这一拍无）而非单次电平，滤抖动；深色胶囊反光弱是已知限制。", src:"D-06 · 接线图 sensor 节点",
+      ip:{t:"run", label:"成品运行过程 · 取药确认阶段（边沿判定演示）"}},
+    {id:"k-12", n:"K12 数据互通", nm:"设备-网页数据互通",  cx:940, cy:460, d:2, g:"协议", pre:["k-08","k-09"],
+      def:"设备在联网窗口内提供 HTTP 接口、网页 fetch 读取的数据互通方式。",
+      why:"家属要知道“吃没吃”，必须能从手机看到设备里的记录。",
+      parts:["ESP32-S3 WiFi","网页看板"], tasks:[{t:"网页看板演示", h:"web/药盒看板.html"}],
+      desc:"唤醒窗口内提供 /api/status·/api/plan·/api/log 三个接口，网页 fetch 带 2.5s 超时 + 输入校验。", src:"main.cpp HTTP 段 · 模板 23 · CS-089/027",
+      ip:{t:"dash", label:"成品数据看板 · 环节进度与引用统计"}}
+  ];
+  var KE = [
+    {a:"k-01",b:"k-02",m:1,d:"M 130 122 L 130 198"},
+    {a:"k-01",b:"k-03",m:0,d:"M 220 106 C 340 106 340 360 220 360"},
+    {a:"k-02",b:"k-05",m:0,d:"M 220 230 L 310 176"},
+    {a:"k-02",b:"k-06",m:1,d:"M 220 214 Q 400 80 580 102"},
+    {a:"k-03",b:"k-08",m:0,d:"M 220 370 L 580 370"},
+    {a:"k-05",b:"k-04",m:0,d:"M 400 192 L 400 278"},
+    {a:"k-06",b:"k-07",m:0,d:"M 670 122 L 670 198"},
+    {a:"k-06",b:"k-08",m:0,d:"M 612 122 C 505 122 505 360 580 360"},
+    {a:"k-05",b:"k-10",m:0,d:"M 490 160 C 610 150 780 150 850 310"},
+    {a:"k-08",b:"k-10",m:0,d:"M 760 370 L 850 310"},
+    {a:"k-06",b:"k-09",m:1,d:"M 760 90 L 850 160"},
+    {a:"k-08",b:"k-12",m:0,d:"M 760 386 L 850 446"},
+    {a:"k-09",b:"k-12",m:1,d:"M 1030 176 C 1105 176 1105 460 1030 460"},
+    {a:"k-03",b:"k-11",m:0,d:"M 220 386 L 580 494"},
+    {a:"k-06",b:"k-11",m:0,d:"M 588 122 C 498 122 498 510 580 510"}
+  ];
+  /* teaching 数据段（环节 4 落地形式：复用 PRODUCT_DATA 驱动学习地图与覆盖看板，教案/题库见页内静态 HTML）
+     —— knowledge.id/level/depends_on 字段对应覆盖看板与地图节点/连线（10.10.2） */
+  var PRODUCT_DATA = { teaching: { coverage: COV, knowledge: KN.map(function(n){ return { id:n.id, level:n.d, depends_on:n.pre, name:n.nm, stage:n.g }; }), edges: KE } };
+  var DC = {1:"#3ddc84",2:"#ffb648",3:"#ff6b6b"};
+  var STC = {none:"#55606a", doing:"#ffb648", done:"#3ddc84"};
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("kmapSvg");
+  var card = document.getElementById("kcard");
+  function el(t, at){ var e = document.createElementNS(NS, t); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  var KMAP = {}; KN.forEach(function(n){ KMAP[n.id] = n; });
+  var vb = {x:0, y:0, w:1180, h:620};
+  function applyVB(){ svg.setAttribute("viewBox", vb.x+" "+vb.y+" "+vb.w+" "+vb.h); }
+
+  /* ---------- v6 视图状态（路径图/思维导图 × 2D/3D · 前置解锁 · 自由浏览）---------- */
+  var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var viewMap = "path", viewDim = "2d", freeMode = false, firstRefresh = true;
+  var BRANCH_COLOR = {"选型":"#5aa9ff","接线":"#ffb648","代码":"#34d399","协议":"#bc8cff","测试":"#ff6b6b"};
+  var TABNAME = {intro:"概览", wiring:"接线", bom:"成本", faq:"FAQ", diagram:"图解", signal:"信号", run:"运行", dash:"看板", code:"代码"};
+
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem("pillbox-kmap-v1") || "{}") || {}; } catch(e) { state = {}; }
+  function saveState(){ try { localStorage.setItem("pillbox-kmap-v1", JSON.stringify(state)); } catch(e){} }
+
+  var badges = {};          /* id -> {g, glow, ball, lock, title, locked, x, y, R} */
+  var edgesRendered = [];   /* {e, el} */
+
+  /* 前置解锁（10.10.5b 硬性）：depends_on 全部「已掌握」才解锁；无前置 = 学习起点默认解锁 */
+  function isUnlocked(id){
+    var n = KMAP[id];
+    if (!n || !n.pre.length) return true;
+    return n.pre.every(function(p){ return (state[p] || "none") === "done"; });
+  }
+
+  function defsHTML(){
+    var d = '<marker id="kmArrM" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#34d399"/></marker>'+
+            '<marker id="kmArrN" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5aa9ff"/></marker>';
+    var bright = {1:"#b9ffd9", 2:"#ffe2a3", 3:"#ffb3ae"}, dark = {1:"#0d3f26", 2:"#5c3d0c", 3:"#4d1f1c"};
+    [1,2,3].forEach(function(i){
+      d += '<radialGradient id="kgrad'+i+'" cx="35%" cy="30%" r="78%">'+
+           '<stop offset="0%" stop-color="'+bright[i]+'"/><stop offset="55%" stop-color="'+DC[i]+'"/>'+
+           '<stop offset="100%" stop-color="'+dark[i]+'"/></radialGradient>';
+    });
+    d += '<filter id="kglow" x="-55%" y="-55%" width="210%" height="210%"><feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    return d;
+  }
+
+  /* 球节点（10.10.8 神经元化：球体 + 外发光 + K 编号 + 名称标签；难度色填充；已掌握光环） */
+  function renderBallNode(n, parent, R, x, y){
+    x = (x == null) ? n.cx : x; y = (y == null) ? n.cy : y;
+    var g = el("g", { class:"km-node", tabindex:"0", role:"button", "aria-label": n.nm });
+    var ring = el("circle",{ cx:x, cy:y, r:R+5, fill:"none", stroke:DC[n.d], "stroke-width":2, opacity:.16 });
+    var ball = el("circle",{ cx:x, cy:y, r:R, fill:"url(#kgrad"+n.d+")", filter:"url(#kglow)", class:"kball-core", stroke:DC[n.d], "stroke-width":1.2 });
+    var hi = el("ellipse",{ cx:x-R*0.32, cy:y-R*0.40, rx:R*0.34, ry:R*0.20, fill:"rgba(255,255,255,.30)" });
+    var tid = el("text",{ x:x, y:y+4.5, "text-anchor":"middle", fill:"#04211c", "font-size": R>=24 ? 12.5 : 11, "font-weight":800 });
+    tid.textContent = n.n;
+    var tname = el("text",{ x:x, y:y+R+15, "text-anchor":"middle", fill:"#cfe0ea", "font-size": R>=24 ? 11 : 10, "font-weight":600 });
+    tname.textContent = n.nm.length > 9 ? n.nm.slice(0,9)+"…" : n.nm;
+    var tstar = el("text",{ x:x, y:y+R+28, "text-anchor":"middle", fill:DC[n.d], "font-size":9 });
+    tstar.textContent = "★".repeat(n.d) + (R>=24 ? " · "+n.g : "");
+    var lock = el("text",{ x:x+R*0.72, y:y-R*0.70, "font-size":13, class:"klock", display:"none" });
+    lock.textContent = "🔒";
+    var tt = el("title",{}); tt.textContent = n.nm;
+    g.appendChild(ring); g.appendChild(ball); g.appendChild(hi); g.appendChild(tid);
+    g.appendChild(tname); g.appendChild(tstar); g.appendChild(lock); g.appendChild(tt);
+    badges[n.id] = { g:g, glow:ring, ball:ball, lock:lock, title:tt, locked:null, x:x, y:y, R:R };
+    g.addEventListener("click", function(){ tryOpen(n.id, g); });
+    g.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); tryOpen(n.id, g); } });
+    parent.appendChild(g);
+  }
+
+  /* 路径图（层级流 + 依赖箭头 + 流向光点：光点从前置流向后置） */
+  function renderPath(){
+    var defs = el("defs",{}); defs.innerHTML = defsHTML();
+    var gE = el("g",{}), gNn = el("g",{});
+    svg.appendChild(defs); svg.appendChild(gE); svg.appendChild(gNn);
+    edgesRendered = [];
+    KE.forEach(function(e, i){
+      var pid = "ke"+i;
+      if (e.m) gE.appendChild(el("path",{d:e.d, fill:"none", stroke:"#34d399", "stroke-width":9, opacity:.14}));
+      var pe = el("path",{ d:e.d, fill:"none", id:pid, stroke:e.m ? "#34d399" : "#5aa9ff",
+        "stroke-width": e.m ? 3 : 1.6, opacity: e.m ? .95 : .55,
+        "marker-end": e.m ? "url(#kmArrM)" : "url(#kmArrN)" });
+      gE.appendChild(pe);
+      edgesRendered.push({ e:e, el:pe });
+      if (!reduceMotion){   /* 流向光点（尊重减动效偏好，reduce 时不插） */
+        var mk = el("circle",{ r: e.m ? 3 : 2.2, fill: e.m ? "#b9ffd9" : "#cfe0ea", opacity:.95 });
+        var am = document.createElementNS(NS, "animateMotion");
+        am.setAttribute("dur", e.m ? "2.0s" : "2.8s");
+        am.setAttribute("repeatCount", "indefinite");
+        am.setAttribute("begin", (i*0.22)+"s");
+        var mp = document.createElementNS(NS, "mpath");
+        mp.setAttribute("href", "#"+pid);
+        am.appendChild(mp); mk.appendChild(am); gE.appendChild(mk);
+      }
+    });
+    KN.forEach(function(n){ renderBallNode(n, gNn, 26 + (n.d-1)*1.5); });
+    refresh();
+  }
+
+  /* 思维导图（10.10.9 硬性：中心=作品主题，放射知识分支，分支下挂知识点叶子；归组来自 knowledge[].branch=本图 n.g；进度与路径图共享） */
+  var MMPOS = null;
+  function mindPos(){
+    if (MMPOS) return MMPOS;
+    var groups = {};
+    KN.forEach(function(n){ (groups[n.g] = groups[n.g] || []).push(n.id); });
+    var names = Object.keys(groups);
+    var CX = 590, CY = 310, RB = 168, RL = 287, SQ = 0.82;
+    var pos = { center:{x:CX, y:CY}, branches:{}, leaves:{}, names:names };
+    names.forEach(function(bn, bi){
+      var angB = (bi / names.length) * Math.PI * 2 - Math.PI/2;
+      pos.branches[bn] = { x: CX + Math.cos(angB)*RB, y: CY + Math.sin(angB)*RB*SQ };
+      var ids = groups[bn];
+      var spread = Math.min(0.95, 0.32*(ids.length-1));
+      ids.forEach(function(id, ii){
+        var angL = angB + (ii - (ids.length-1)/2) * (ids.length > 1 ? spread/(ids.length-1) : 0);
+        pos.leaves[id] = { x: CX + Math.cos(angL)*RL, y: CY + Math.sin(angL)*RL*SQ, br: bn };
+      });
+    });
+    MMPOS = pos; return pos;
+  }
+  function renderMind(){
+    var defs = el("defs",{}); defs.innerHTML = defsHTML();
+    var gE = el("g",{}), gNn = el("g",{});
+    svg.appendChild(defs); svg.appendChild(gE); svg.appendChild(gNn);
+    var P = mindPos(), CX = P.center.x, CY = P.center.y;
+    /* 中心球：作品主题 */
+    var cRing = el("circle",{ cx:CX, cy:CY, r:74, fill:"none", stroke:"#34d399", "stroke-width":1.4, opacity:.4 });
+    var cBall = el("circle",{ cx:CX, cy:CY, r:62, fill:"url(#kgrad1)", filter:"url(#kglow)", class:"kball-core" });
+    var cHi = el("ellipse",{ cx:CX-20, cy:CY-24, rx:20, ry:12, fill:"rgba(255,255,255,.3)" });
+    var cT1 = el("text",{ x:CX, y:CY-3, "text-anchor":"middle", fill:"#04211c", "font-size":16, "font-weight":800 });
+    cT1.textContent = "守时药盒 S1";
+    var cT2 = el("text",{ x:CX, y:CY+17, "text-anchor":"middle", fill:"#0d3f26", "font-size":10.5 });
+    cT2.textContent = "12 个知识点 · 5 大知识分支";
+    gNn.appendChild(cRing); gNn.appendChild(cBall); gNn.appendChild(cHi); gNn.appendChild(cT1); gNn.appendChild(cT2);
+    /* 分支胶囊 + 中心→分支连线 */
+    P.names.forEach(function(bn){
+      var b = P.branches[bn], col = BRANCH_COLOR[bn] || "#5aa9ff";
+      gE.appendChild(el("path",{ d:"M "+CX+" "+CY+" L "+b.x+" "+b.y, fill:"none", stroke:col, "stroke-width":3.2, opacity:.5 }));
+      var lw = bn.length*14 + 24;
+      gNn.appendChild(el("rect",{ x:b.x-lw/2, y:b.y-13.5, width:lw, height:27, rx:13.5, fill:"rgba(20,30,40,.95)", stroke:col, "stroke-width":1.6 }));
+      var bt = el("text",{ x:b.x, y:b.y+4.5, "text-anchor":"middle", fill:col, "font-size":12.5, "font-weight":750 });
+      bt.textContent = bn;
+      gNn.appendChild(bt);
+    });
+    /* 分支→叶子连线 */
+    KN.forEach(function(n){
+      var L = P.leaves[n.id], col = BRANCH_COLOR[n.g] || "#5aa9ff";
+      gE.appendChild(el("path",{ d:"M "+P.branches[n.g].x+" "+P.branches[n.g].y+" L "+L.x+" "+L.y, fill:"none", stroke:col, "stroke-width":1.5, opacity:.4 }));
+      renderBallNode(n, gNn, 21.5, L.x, L.y);
+    });
+    refresh();
+  }
+
+  /* 渲染调度：2D（路径图/思维导图）或 3D */
+  function renderDispatch(){
+    badges = {}; edgesRendered = [];
+    svg.innerHTML = "";
+    if (viewDim === "3d"){
+      svg.style.display = "none";
+      document.getElementById("kmap3d").style.display = "block";
+      refresh();          /* 3D 已建场景时 syncState；未建由 ensure3D 完成 */
+      return;
+    }
+    document.getElementById("kmap3d").style.display = "none";
+    svg.style.display = "";
+    vb = {x:0, y:0, w:1180, h:620}; applyVB();
+    firstRefresh = true;
+    if (viewMap === "path") renderPath(); else renderMind();
+  }
+
+  function refresh(){
+    var done=0, doing=0;
+    KN.forEach(function(n){
+      var s = state[n.id] || "none";
+      if (s==="done") done++; if (s==="doing") doing++;
+      var b = badges[n.id];
+      if (!b) return;
+      var unlocked = freeMode || isUnlocked(n.id);
+      var newly = (b.locked === true) && unlocked && !firstRefresh;
+      b.locked = !unlocked;
+      b.g.classList.toggle("locked", !unlocked);
+      b.g.classList.toggle("free", freeMode);
+      b.g.classList.toggle("done", s==="done");
+      b.lock.setAttribute("display", unlocked ? "none" : "inline");
+      b.title.textContent = unlocked
+        ? (n.nm+" · "+"★".repeat(n.d)+(s==="done"?" · 已掌握 ✓":(s==="doing"?" · 学习中":" · 点击查看详情（前置已齐）")))
+        : ("🔒 先掌握 "+n.pre.map(function(p){ return KMAP[p].n; }).join("、")+"（标记「已掌握」）才能解锁 "+n.nm);
+      /* 已掌握光环点亮；下游节点（依赖它的）球描边提亮，形成“学习让网络一层层亮起来” */
+      b.glow.setAttribute("opacity", s==="done" ? .85 : .16);
+      b.glow.setAttribute("stroke", s==="done" ? "#3ddc84" : DC[n.d]);
+      var downstream = KN.some(function(m){ return m.pre.indexOf(n.id) >= 0 && (state[m.id]||"none") === "done"; });
+      b.ball.setAttribute("stroke-width", (s==="done" || downstream) ? 2.2 : 1.2);
+      /* 解锁动画：锁→解锁时光晕扩散一圈（reduce 偏好时静默切换） */
+      if (newly && !reduceMotion && b.g.parentNode){
+        var ring = el("circle",{ cx:b.x, cy:b.y, r:b.R, fill:"none", stroke:"#3ddc84", "stroke-width":3, class:"km-unlock-ring" });
+        b.g.parentNode.appendChild(ring);
+        setTimeout(function(){ if (ring.parentNode) ring.parentNode.removeChild(ring); }, 950);
+      }
+    });
+    /* 依赖边：两端都掌握 → 更亮更粗（信号沿突触向前传递的视觉） */
+    edgesRendered.forEach(function(r){
+      var aD = (state[r.e.a]||"none")==="done", bD = (state[r.e.b]||"none")==="done";
+      r.el.setAttribute("opacity", (aD&&bD) ? 1 : (r.e.m ? .95 : .55));
+      r.el.setAttribute("stroke-width", (aD&&bD) ? (r.e.m ? 4 : 2.4) : (r.e.m ? 3 : 1.6));
+    });
+    var prog = document.getElementById("kmProg");
+    if (prog) prog.textContent = "已掌握 "+done+" · 学习中 "+doing+" / "+KN.length;
+    var td = document.getElementById("kmtopDone"), ti = document.getElementById("kmtopDoing");
+    if (td) td.textContent = done;
+    if (ti) ti.textContent = doing;
+    firstRefresh = false;
+    if (viewDim === "3d" && k3d && k3d.ready) k3d.syncState();
+  }
+
+  /* 点击节点：未解锁 → 抖动 + 提示「先学谁」（不打开详情）；已解锁 → 侧滑详情 */
+  function tryOpen(id, g){
+    if (justDragged) return;
+    if (!freeMode && !isUnlocked(id)){
+      if (g && !reduceMotion){ g.classList.add("km-shake"); setTimeout(function(){ g.classList.remove("km-shake"); }, 420); }
+      var miss = KMAP[id].pre.filter(function(p){ return (state[p]||"none") !== "done"; })
+        .map(function(p){ return KMAP[p].n; });
+      var prog = document.getElementById("kmProg");
+      if (prog){
+        prog.textContent = "🔒 先掌握 "+miss.join("、")+" 才能解锁 "+KMAP[id].n+"（点右上「自由浏览」可跳过顺序）";
+        setTimeout(function(){ refresh(); }, 3200);
+      }
+      return;
+    }
+    showCard(id);
+  }
+
+  function ipHref(n){
+    if (!n.ip) return null;
+    var u = "守时药盒S1-成品可视化.html?tab=" + n.ip.t;
+    if (n.ip.p) u += "&part=" + n.ip.p;
+    if (n.ip.pr) u += "&proto=" + n.ip.pr;
+    return u;
+  }
+
+  function showCard(id){
+    var n = KMAP[id], st = state[id] || "none";
+    var partLinks = n.parts.map(function(p){ return '<a class="chip2" href="守时药盒S1-成品可视化.html" title="在 3D 成品页查看该零件参数卡与接线">'+p+'</a>'; }).join("");
+    var taskLinks = n.tasks.length
+      ? n.tasks.map(function(t){ return '<a class="chip2 tk" href="'+t.h+'">'+t.t+'</a>'; }).join("")
+      : '<span class="none2">无直接动手任务（概念选型知识 · 见教案总结 D-04 讨论）</span>';
+    var ipBlock = n.ip
+      ? '<a class="chip2 ip" href="'+ipHref(n)+'" title="跳转到 3D 成品页对应页签/零件/信号层并高亮">'+n.ip.label+' →</a>'+
+        '<div class="ipdesc">落地页签：'+(TABNAME[n.ip.t] || n.ip.t)+'（成品页落地路由直达、跳过封面幕；落地点真实存在，无死链）</div>'
+      : '<span class="none2">—</span>';
+    card.innerHTML = '<button class="x" aria-label="关闭详情">✕</button>'+
+      '<h4>'+n.nm+' <span style="color:'+DC[n.d]+'">'+"★".repeat(n.d)+'</span></h4>'+
+      '<p class="kc"><b>是什么：</b>'+n.def+'</p>'+
+      '<p class="kc"><b>为什么需要：</b>'+n.why+'</p>'+
+      '<p class="kc"><b>在本作品中：</b>'+n.desc+'</p>'+
+      '<div class="src">出处：'+n.src+'</div>'+
+      '<div class="dep">前置：'+(n.pre.length ? n.pre.map(function(p){ return '<a data-k="'+p+'">'+KMAP[p].nm+'</a>'; }).join("、") : "无（学习起点）")+'</div>'+
+      '<div class="rel"><b>在成品里的落地点（点击直达高亮 · 10.10.5c）</b>'+ipBlock+'</div>'+
+      '<div class="rel"><b>关联零件（点击跳 3D 成品页）</b>'+partLinks+'</div>'+
+      '<div class="rel"><b>关联任务（点击跳任务单）</b>'+taskLinks+'</div>'+
+      '<div class="stbtns">'+
+        '<button data-s="none"'+(st==="none"?' style="background:#55606a;color:#0a1218;font-weight:700"':'')+'>未学</button>'+
+        '<button data-s="doing"'+(st==="doing"?' style="background:#ffb648;color:#0a1218;font-weight:700"':'')+'>学习中</button>'+
+        '<button data-s="done"'+(st==="done"?' style="background:#3ddc84;color:#0a1218;font-weight:700"':'')+'>已掌握</button>'+
+      '</div>';
+    card.classList.add("on");
+    card.querySelector(".x").onclick = function(){ card.classList.remove("on"); };
+    Array.prototype.forEach.call(card.querySelectorAll(".dep a"), function(a){
+      a.onclick = function(){ showCard(a.dataset.k); };
+    });
+    Array.prototype.forEach.call(card.querySelectorAll(".stbtns button"), function(b){
+      b.onclick = function(){ state[id] = b.dataset.s; saveState(); refresh(); showCard(id); };
+    });
+  }
+  if (cg) cg.addEventListener("click", function(e){
+    var c = e.target.closest ? e.target.closest(".cov") : null; if (!c) return;
+    document.getElementById("kmapWrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"center" });
+    tryOpen(c.id.slice(4));   /* 覆盖看板定位也走解锁闸门（教师点「自由浏览」可任意查看） */
+  });
+
+  var justDragged = false;
+  function zoomAt(k, cx, cy){
+    var nw = Math.min(2400, Math.max(500, vb.w*k));
+    var nh = nw*620/1180;
+    vb.x = cx-(cx-vb.x)*(nw/vb.w); vb.y = cy-(cy-vb.y)*(nh/vb.h);
+    vb.w = nw; vb.h = nh; applyVB();
+  }
+  svg.addEventListener("wheel", function(e){
+    e.preventDefault();
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    zoomAt(e.deltaY > 0 ? 1.15 : 0.87, loc.x, loc.y);
+  }, { passive:false });
+  var drag = null;
+  svg.addEventListener("pointerdown", function(e){
+    drag = { x:e.clientX, y:e.clientY, vx:vb.x, vy:vb.y, moved:false };
+    try { svg.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  svg.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    var r = svg.getBoundingClientRect();
+    var dx = (e.clientX-drag.x)*vb.w/r.width, dy = (e.clientY-drag.y)*vb.h/r.height;
+    if (Math.abs(e.clientX-drag.x) + Math.abs(e.clientY-drag.y) > 5) drag.moved = true;
+    vb.x = drag.vx-dx; vb.y = drag.vy-dy; applyVB();
+  });
+  svg.addEventListener("pointerup", function(){
+    if (drag && drag.moved){ justDragged = true; setTimeout(function(){ justDragged = false; }, 150); }
+    drag = null;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#kmapBar button"), function(b){
+    b.addEventListener("click", function(){
+      var op = b.dataset.op;
+      if (op === "in")  zoomAt(0.8,  vb.x+vb.w/2, vb.y+vb.h/2);
+      if (op === "out") zoomAt(1.25, vb.x+vb.w/2, vb.y+vb.h/2);
+      if (op === "reset"){ vb = {x:0, y:0, w:1180, h:620}; applyVB(); }
+    });
+  });
+
+  /* ---------- v6 视图切换（路径图/思维导图 + 2D/3D）与自由浏览开关 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("#vswitchMap button"), function(b){
+    b.addEventListener("click", function(){
+      if (viewDim === "3d") setDim("2d");   /* 思维导图是 2D 语义，自动退回 2D */
+      viewMap = b.dataset.v;
+      Array.prototype.forEach.call(document.querySelectorAll("#vswitchMap button"), function(x){ x.classList.toggle("on", x === b); });
+      renderDispatch();
+    });
+  });
+  function setDim(d){
+    viewDim = d;
+    Array.prototype.forEach.call(document.querySelectorAll("#vswitchDim button"), function(x){ x.classList.toggle("on", x.dataset.d === d); });
+    if (d === "3d") ensure3D();
+    renderDispatch();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#vswitchDim button"), function(b){
+    b.addEventListener("click", function(){ if (viewDim !== b.dataset.d) setDim(b.dataset.d); });
+  });
+  var unlockBtn = document.getElementById("unlockAll");
+  if (unlockBtn) unlockBtn.addEventListener("click", function(){
+    freeMode = !freeMode;
+    unlockBtn.setAttribute("aria-pressed", freeMode ? "true" : "false");
+    unlockBtn.textContent = freeMode ? "🔒 顺序模式" : "🔓 自由浏览";
+    refresh();
+  });
+
+  /* ---------- v6 可选 3D 视图（10.10.8：默认 2D；3D 只是“把玩视图”——知识点依赖图，不是神经网络） ---------- */
+  var k3d = null;
+  function ensure3D(){
+    if (k3d) { if (k3d.ready) { k3d.syncState(); } return; }
+    var container = document.getElementById("kmap3d");
+    container.style.display = "block";
+    var topEl = document.getElementById("kmtop"), barEl = document.getElementById("kmapBar");
+    container.style.top = topEl.offsetHeight + "px";
+    container.style.bottom = barEl.offsetHeight + "px";
+    var obj = { ready:false };
+    var pr = import("three").then(function(THREE){
+      return import("three/addons/controls/OrbitControls.js").then(function(OC){
+        var W = container.clientWidth || 1100, H = container.clientHeight || 500;
+        obj.renderer = new THREE.WebGLRenderer({ antialias:true });
+        obj.renderer.setSize(W, H);
+        obj.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.insertBefore(obj.renderer.domElement, container.firstChild);
+        obj.scene = new THREE.Scene();
+        obj.scene.background = new THREE.Color(0x0a1218);
+        obj.camera = new THREE.PerspectiveCamera(46, W/H, .1, 400);
+        obj.camera.position.set(0, 40, 62);      /* 初始俯视：12 球全部默认可见（红线：3D 不牺牲可读性、看得清主干） */
+        obj.controls = new OC.OrbitControls(obj.camera, obj.renderer.domElement);
+        obj.controls.enableDamping = true; obj.controls.dampingFactor = .08;
+        obj.scene.add(new THREE.AmbientLight(0xffffff, .6));
+        var pl1 = new THREE.PointLight(0x9ff5dd, 1.2, 260); pl1.position.set(16, 24, 20); obj.scene.add(pl1);
+        var pl2 = new THREE.PointLight(0x5aa9ff, .8, 260);  pl2.position.set(-20, -12, 16); obj.scene.add(pl2);
+        /* 布局沿用 2D 路径图拓扑（依赖方向一致，不改变“先学谁后学谁”语义） */
+        var scl = 13;
+        function pos3(n){ return new THREE.Vector3((n.cx-590)/scl, 1.4, -(n.cy-310)/scl*0.86); }
+        var curves = [];
+        obj.balls = {};
+        KN.forEach(function(n){
+          var col = new THREE.Color(DC[n.d]);
+          var mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .38, roughness:.45, metalness:.1, transparent:true, opacity:1 });
+          var mesh = new THREE.Mesh(new THREE.SphereGeometry(2.3, 26, 20), mat);
+          mesh.position.copy(pos3(n));
+          mesh.userData.kid = n.id;
+          obj.scene.add(mesh); obj.balls[n.id] = mesh;
+          /* 标签 Sprite（K 编号 + 名称 + 难度，可读性第一） */
+          var cv = document.createElement("canvas"); cv.width = 320; cv.height = 72;
+          var cx2 = cv.getContext("2d");
+          cx2.textAlign = "center";
+          cx2.font = "700 25px sans-serif"; cx2.fillStyle = "#e6f1f7";
+          cx2.fillText(n.n + " " + n.nm, 160, 30);
+          cx2.font = "13px sans-serif"; cx2.fillStyle = DC[n.d];
+          cx2.fillText("★".repeat(n.d) + " · " + n.g, 160, 54);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent:true, opacity:.96 }));
+          sp.scale.set(11.5, 2.6, 1);
+          sp.position.copy(pos3(n).add(new THREE.Vector3(0, 4.8, 0)));
+          obj.scene.add(sp);
+        });
+        KE.forEach(function(e, i){
+          var a = pos3(KMAP[e.a]), b = pos3(KMAP[e.b]);
+          var mid = a.clone().add(b).multiplyScalar(.5); mid.y += 6.5;
+          var curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+          var col = new THREE.Color(e.m ? "#34d399" : "#5aa9ff");
+          obj.scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, e.m ? .34 : .18, 6),
+            new THREE.MeshBasicMaterial({ color: col, transparent:true, opacity: e.m ? .85 : .5 })));
+          curves.push({ curve: curve, main: !!e.m, phase: i*.31 });
+        });
+        /* 流光小球：沿曲线从后置流回前置→演示“先学前置”；reduce 偏好时禁用 */
+        var dots = [];
+        if (!reduceMotion){
+          for (var di = 0; di < 14; di++){
+            var dm = new THREE.Mesh(new THREE.SphereGeometry(.42, 8, 6), new THREE.MeshBasicMaterial({ color:0xfff6d8 }));
+            obj.scene.add(dm); dots.push(dm);
+          }
+        }
+        var ray = new THREE.Raycaster();
+        obj.renderer.domElement.addEventListener("click", function(ev){
+          var r = obj.renderer.domElement.getBoundingClientRect();
+          var v = new THREE.Vector2(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+          ray.setFromCamera(v, obj.camera);
+          var arr = [];
+          for (var k in obj.balls) arr.push(obj.balls[k]);
+          var hits = ray.intersectObjects(arr);
+          if (hits.length) tryOpen(hits[0].object.userData.kid);
+        });
+        var t0 = performance.now();
+        obj.raf = 0;
+        function loop(now){
+          obj.raf = requestAnimationFrame(loop);
+          if (viewDim !== "3d" || !obj.renderer) return;   /* 非 3D 时空转等待，切回即恢复 */
+          var t = (now - t0)/1000;
+          obj.controls.update();
+          dots.forEach(function(dm, i){
+            var ci = i % curves.length;
+            var k = ((t * .22) + curves[ci].phase + i/curves.length) % 1;
+            dm.position.copy(curves[ci].curve.getPointAt(1-k));
+          });
+          obj.renderer.render(obj.scene, obj.camera);
+        }
+        obj.raf = requestAnimationFrame(loop);
+        obj.syncState = function(){   /* 进度/锁定状态与 2D 共享同一份 state + localStorage */
+          KN.forEach(function(n){
+            var m = obj.balls[n.id]; if (!m) return;
+            var s = state[n.id] || "none";
+            var unlocked = freeMode || isUnlocked(n.id);
+            m.material.opacity = unlocked ? 1 : .3;
+            m.material.emissiveIntensity = s === "done" ? 1.15 : .38;
+            m.scale.setScalar(s === "done" ? 1.16 : 1);
+          });
+        };
+        obj.resize3 = function(){
+          var W2 = container.clientWidth || 1100, H2 = container.clientHeight || 500;
+          if (obj.renderer && (W2 !== W || H2 !== H)){ W = W2; H = H2; obj.camera.aspect = W/H; obj.camera.updateProjectionMatrix(); obj.renderer.setSize(W, H); }
+        };
+        obj.ready = true;
+        obj.syncState();
+        window.__K3D__ = obj;   /* 只读验收接口：供自动化测试读取球位置/状态 */
+        refresh();
+        return obj;
+      });
+    });
+    pr.catch(function(err){
+      console.warn("3D 视图加载失败（CDN 不可达或 WebGL 不可用），已退回 2D：", err);
+      setDim("2d");
+      var prog = document.getElementById("kmProg");
+      if (prog) prog.textContent = "⚠ 3D 视图加载失败（Three.js CDN 不可达）——已自动切回 2D，功能完整";
+    });
+    k3d = {
+      promise: pr,
+      get ready(){ return obj.ready; },
+      syncState: function(){ if (obj.ready) obj.syncState(); },
+      resize: function(){ if (obj.ready) obj.resize3(); }
+    };
+  }
+  window.addEventListener("resize", function(){ if (viewDim === "3d" && k3d && k3d.ready) k3d.resize(); });
+
+  /* ---------- 10.10.9 图解化（扫读入口，完整文字保留在详情层：教案时间轴 / 任务单 details / 题库底稿） ---------- */
+  var lessonFlow = [
+    { tag:"导入", title:"从生活痛点到系统需求", time:"5 min", pt:"「家里老人怎么知道吃没吃药」→ 3D 成品整机演示 → 把一句想法拆成 P0/P1/P2", ks:["K1"] },
+    { tag:"讲解", title:"三个核心机制讲透", time:"12 min", pt:"供电树 K3 / 状态机 K6 / 帧协议 K9，逐个回指决策表编号", ks:["K3","K6","K9"] },
+    { tag:"实践", title:"分层任务（按水平选层）", time:"20 min", pt:"基础/进阶/挑战三层任务单；教师用失败排查指引提问，不给直接答案", ks:["K6","K7","K8","K10"] },
+    { tag:"总结", title:"决策复盘 + 诚信教育", time:"8 min", pt:"D-04 / D-09 / D-12 三条决策互评「你会怎么选」；查不到的要说查不到", ks:["K2","K9","K11"] }
+  ];
+  var fsEl = document.getElementById("flowStrip");
+  if (fsEl) fsEl.innerHTML = lessonFlow.map(function(s){
+    return '<div class="flow-step"><span class="fs-tag">'+s.tag+'</span>'+
+      '<div class="fs-title">'+s.title+'</div><div class="fs-time">⏱ '+s.time+'</div>'+
+      '<div class="fs-pt">'+s.pt+'</div>'+
+      '<div class="fs-ks">'+s.ks.map(function(k){ return '<span>'+k+'</span>'; }).join("")+'</div></div>';
+  }).join("");
+
+  var taskLadder = [
+    { step:1, color:"#3ddc84", lv:"★ 全员必做", title:"基础层 · 点亮「该吃哪一格」", goal:"WS2812B 呼吸灯效，理解“灯位即格位”的交互设计。", ks:["K1","K6"], h:"#task-basic" },
+    { step:2, color:"#ffb648", lv:"★★ 多数学生", title:"进阶层 · 显示 + 确认 + 记录闭环", goal:"OLED 时间 + 按键确认 + 串口落账，跑通「提醒-确认-记录」链路。", ks:["K4","K6","K7","K11"], h:"#task-adv" },
+    { step:3, color:"#ff6b6b", lv:"★★★ 学有余力", title:"挑战层 · 取药检测 + 帧协议下发", goal:"TCRT5000 边沿判定 + UART 帧协议回环校验。", ks:["K8","K9","K10"], h:"#task-chal" }
+  ];
+  var tlEl = document.getElementById("taskLadder");
+  if (tlEl) tlEl.innerHTML = taskLadder.map(function(t){
+    return '<div class="task-rung" data-h="'+t.h+'" role="link" tabindex="0" aria-label="跳转到'+t.title+'">'+
+      '<div class="tr-step" style="background:'+t.color+'">'+t.step+'</div>'+
+      '<div class="tr-body"><div class="tr-title">'+t.title+'</div>'+
+      '<div class="tr-goal">'+t.goal+'</div>'+
+      '<div class="tr-tags"><span class="lv">'+t.lv+'</span>'+t.ks.map(function(k){ return '<span>'+k+'</span>'; }).join("")+'</div></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".task-rung"), function(r){
+    var go = function(){
+      var h = r.getAttribute("data-h");
+      var h3 = document.querySelector(h);
+      if (!h3) return;
+      var det = h3.nextElementSibling;
+      if (det && det.tagName === "DETAILS") det.open = true;
+      h3.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" });
+    };
+    r.addEventListener("click", go);
+    r.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); go(); } });
+  });
+
+  var quizCards = [
+    { k:"k-02", type:"单选 ★", stem:"主控选 ESP32-S3 弃 C3 的最主要依据是？", opts:["S3 便宜","任何项目都该选 S3","需 13 个 IO 且留余量，C3 为降本备选","C3 不支持 WiFi"] },
+    { k:"k-05", type:"单选 ★★", stem:"哪组 GPIO 在 ESP32-S3 上不应作普通 IO？", opts:["GPIO8/9","GPIO10–13","GPIO26–37（Flash/PSRAM）","GPIO17/18"] },
+    { k:"k-03", type:"单选 ★★", stem:"蜂鸣器（峰值约 30mA）的正确驱动方式是？", opts:["GPIO 直接灌电流","S8050 低边开关 + 1kΩ 基极电阻","并联在 LED 上","接 3.3V 常亮"] },
+    { k:"k-08", type:"单选 ★★★", stem:"哪一项<b>不是</b>本作品的省电手段？", opts:["60s 定时唤醒","AO3400 门控 TCRT","OLED 常亮对比度拉满","无事立即回深睡"] },
+    { k:"k-09", type:"判断 ★★", stem:"CRC 校验失败的帧应整帧丢弃并向对端回错误码。", opts:["对","错"] },
+    { k:"k-03", type:"判断 ★★", stem:"WS2812B 用 5V 供电时，3.3V 数据电平在所有批次上绝对可靠。", opts:["对","错"] },
+    { k:"k-06", type:"判断 ★", stem:"非阻塞编程意味着程序里完全不能出现任何形式的短暂延时。", opts:["对","错"] },
+    { k:"k-03", type:"简答 ★★", stem:"画出供电树：两轨各喂哪些负载、为什么主控不能吃 5V？", opts:["文字题","见题库底稿 8"] },
+    { k:"k-10", type:"简答 ★★", stem:"“有药→无药”为什么用边沿判定而非单次电平？", opts:["文字题","见题库底稿 9"] },
+    { k:"k-11", type:"实操 ★★", stem:"基础层任务 + 7 项自检清单逐条勾选并截图。", opts:["动手题","见题库底稿 10"] }
+  ];
+  var qcEl = document.getElementById("quizCards");
+  if (qcEl) qcEl.innerHTML = quizCards.map(function(q, i){
+    return '<div class="quiz-card" data-k="'+q.k+'" role="link" tabindex="0" aria-label="定位知识点 '+KMAP[q.k].n+' 详情">'+
+      '<div class="qc-top"><span class="qc-k">'+KMAP[q.k].n+' '+KMAP[q.k].nm.slice(0,6)+'</span><span class="qc-type">'+q.type+' · 第'+(i+1)+'题</span></div>'+
+      '<div class="qc-stem">'+q.stem+'</div>'+
+      '<div class="qc-opts">'+q.opts.map(function(o){ return '<span>'+o+'</span>'; }).join("")+'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".quiz-card"), function(c){
+    var go = function(){
+      var id = c.getAttribute("data-k");
+      document.getElementById("kmapWrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"center" });
+      tryOpen(id);
+    };
+    c.addEventListener("click", go);
+    c.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); go(); } });
+  });
+
+  /* ---------- 初始渲染 ---------- */
+  renderDispatch();
+})();
+</script>
+
+<!-- ================= 4.8 自检 ================= -->
+<h2>4.8 教学资源自检（强制闸门 · 逐条输出）</h2>
+<div class="card">
+  <table>
+    <tbody>
+      <tr><td>1</td><td>每个知识点都能在方案/代码/成品/接线中找到出处</td><td><span class="tag ok">✅</span></td><td>K1–K12 出处栏逐条可回查（回执章节号 / 源码文件 / 接线图节点）</td></tr>
+      <tr><td>2</td><td>教学目标与环节 0 价值主张一致</td><td><span class="tag ok">✅</span></td><td>三维目标全部锚定"健康提醒"场景与对照表 8 个技术点；环节 0 应用价值预检四维度已出（唯一中项如实标注 + 补强动作），4.5 四维度自评表同维度对应</td></tr>
+      <tr><td>3</td><td>任务单器材型号与 BOM 完全一致</td><td><span class="tag ok">✅</span></td><td>三层器材逐一带 MAT-/库外标注；未引入面包板等 BOM 外器材</td></tr>
+      <tr><td>4</td><td>失败排查条目带 ERR 编号或"库外"标记</td><td><span class="tag ok">✅</span></td><td>ERR-003/004/016/022/025/027 + 模板22注意事项①（库内）+ 2 条库外已标</td></tr>
+      <tr><td>5</td><td>评测题覆盖知识点、难度分层合理</td><td><span class="tag ok">✅</span></td><td>纸质 10 题覆盖 K2/K3/K5/K6/K8/K9/K10/K11（题10 综合带 K1/K7/K12）；在线作业卷 16 题补齐 K1/K4/K12 直接覆盖，缺口已在 4.7 看板如实标注；4.5 学生自评题 4 道同源不同用途</td></tr>
+      <tr><td>6</td><td>学习地图连线符合真实依赖、全页锚点跳转无死链</td><td><span class="tag ok">✅</span></td><td>15 条依赖全部可回溯至 4.2 出处（无编造前置）；侧滑详情含是什么/为什么/前置/关联零件任务；k-01…k-12 锚点 + task-basic/adv/chal 任务锚点 + 成品页 FAQ 13 条（16 个锚链）+ 教案→回执 #d-01 链接 + 地图卡关联零件/任务跳转，浏览器实测可跳</td></tr>
+      <tr><td>7</td><td>无替学生答辩、无替教师打分的话术</td><td><span class="tag ok">✅</span></td><td>全文只有判据、排查与自评勾选；作业卷判分只报总分与知识点正确率，无排名、无评语、不上传数据</td></tr>
+    </tbody>
+  </table>
+  <div class="okbox"><b>自检结论：7/7 ✅，0 ❌ —— 教学资源包（含价值预检、学习地图与作业卷联动）准予交付。</b></div>
+</div>
+
+<footer>
+  显影PBL引擎 · 环节 4 交付 · 守时药盒 S1（固件 v1.2.0 · BOM ¥89.49 · 2026-11-11）<br>
+  知识点、器材、引脚、错误编号与《方案与过程回执》《成品可视化》完全一致；教学资源只辅助教学，不构成医疗建议。
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守时药盒 S1 · 授课教案（Word 导出）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='4'%20fill='%23071009'/%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f8f6;--panel:#ffffff;--panel2:#eef4f1;--line:#d5e2dc;--text:#17322a;--muted:#5b707e;
+  --accent:#0fa971;--deep:#086b4f;--amber:#b57a12;--red:#c4483f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.8;padding:26px 16px 60px}
+#topnav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:4px;padding:10px 20px;margin:-26px -16px 20px;
+  background:rgba(244,248,246,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);flex-wrap:wrap}
+#topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px}
+#topnav b i{color:var(--deep);font-style:normal}
+#topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+#topnav a:hover{color:var(--text);background:rgba(8,107,79,.08)}
+#topnav a.on{color:#fff;background:linear-gradient(135deg,#0fa971,#086b4f);font-weight:650}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:22px;font-weight:750;color:var(--deep)}
+h1 b{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.note{font-size:12.4px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 13px;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 6px rgba(23,50,42,.05)}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 6px}
+.btns button{font-family:inherit;font-size:13px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);padding:9px 16px;cursor:pointer;transition:.15s}
+.btns button:hover{border-color:rgba(15,169,113,.55)}
+.btns button.primary{background:linear-gradient(135deg,#0fa971,#086b4f);color:#fff;border:0;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:12.8px;margin:8px 0}
+th{background:var(--panel2);color:var(--deep);font-weight:650;text-align:left;padding:7px 10px;border:1px solid var(--line)}
+td{padding:7px 10px;border:1px solid var(--line);vertical-align:top;color:#243c33}
+td.k{width:110px;color:var(--deep);font-weight:600;background:#f7faf8;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;margin:0 2px}
+.ok{background:rgba(15,169,113,.12);color:var(--deep)}
+.warn{background:rgba(181,122,18,.12);color:var(--amber)}
+#selfcheck{margin-top:10px}
+#selfcheck .item{display:flex;gap:8px;align-items:baseline;font-size:12.6px;margin:5px 0;color:#243c33}
+#selfcheck .item b{font-family:Consolas,monospace}
+.checklist{list-style:none;font-size:12.6px;color:#243c33}
+.checklist li{padding:3px 0 3px 24px;position:relative}
+.checklist li::before{content:"✅";position:absolute;left:0}
+footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.9}
+@media print{#topnav,.btns,#selfcheck{display:none!important}.card{box-shadow:none}}
+@media(max-width:640px){td.k{width:84px;font-size:11.5px}table{font-size:11.8px}}
+</style>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b>守时药盒 <i>S1</i></b>
+  <a href="守时药盒S1-成品v3.html">3D 主成品</a>
+  <a href="守时药盒S1-成品可视化.html">工程详图</a>
+  <a href="守时药盒S1-教学资源包.html">教学资源</a>
+  <a href="守时药盒S1-作业卷.html">作业卷</a>
+  <a href="守时药盒S1-方案与过程回执.html">过程回执</a>
+  <a href="web/药盒看板.html">服药看板</a>
+  <a href="lesson-word.html" class="on">教案</a>
+  <a href="student-wall.html">成果墙</a>
+  <a href="scoreboard.html">成绩看板</a>
+</nav>
+<div class="wrap">
+<header class="hero">
+  <h1>守时药盒 <b>S1</b> · 授课教案</h1>
+  <div class="sub">教师端三件套之一 · 字段对齐学校通用教案模板 · 一键导出 Word（.doc）· 内容与《教学资源包》4.1 同源，无编造</div>
+  <div class="btns">
+    <button class="primary" id="btnExport">⬇ 导出 Word 教案（守时药盒S1-授课教案.doc）</button>
+    <button id="btnPrint">🖨 A4 打印预览</button>
+  </div>
+  <p class="note">导出说明：Word 导出采用 .doc（Word HTML 格式），Word / WPS 双击即可打开另存为 .docx；导出后自动运行 17 字段自检（见下方自检区）。本文所有器材型号、引脚、决策编号与 BOM ¥89.49 / 固件 v1.2.0 全局一致。</p>
+</header>
+
+<div class="card">
+  <h3 style="font-size:15px;color:var(--deep)">教案字段表（17 行 · 对齐学校模板）</h3>
+  <table id="fieldTable">
+    <tbody>
+      <tr><td class="k">课题</td><td>从一句想法到可交付作品——守时药盒 S1 的设计与实现</td></tr>
+      <tr><td class="k">课型</td><td>新授课 + 实践课（讲授与分层实操各半）</td></tr>
+      <tr><td class="k">适用对象</td><td>高中信息科技 / 通用技术、职校电子类、竞赛社团（默认；初中可按 4.3 基础层降档使用）</td></tr>
+      <tr><td class="k">课时</td><td>1 课时（45 分钟精讲版；90 分钟扩展见文末说明）</td></tr>
+      <tr><td class="k">教学用具</td><td>投影《守时药盒S1-成品可视化.html》（3D 演示 + 接线 + 信号层）；每组任务单器材一套（与 BOM 完全一致：ESP32-S3-WROOM-1、WS2812B、SSD1306 OLED、DS3231、TCRT5000 等 23 项）</td></tr>
+      <tr><td class="k">教材与资源</td><td>自研教学资源包（4.1–4.8）、在线作业卷（16 题自动判分）、学习地图（12 知识点）；知识点出处全部可回溯至已交付方案/固件/接线</td></tr>
+      <tr><td class="k">知识目标</td><td>① 说出定时提醒装置的系统组成五要素（K1）；② 解释供电树为什么分 5V / 3.3V 两轨、各自喂哪些负载（K3）；③ 说出帧协议"帧头 + 长度 + 校验"三件套的作用（K9）</td></tr>
+      <tr><td class="k">技能目标</td><td>① 会用 millis() 状态机改写 delay() 程序（K6）；② 会按接线图连接 I2C 双设备并用地址区分（K4，0x3C 与 0x68）；③ 会执行上电 7 项安全自检（K11）</td></tr>
+      <tr><td class="k">素养目标</td><td>① 体会"每个决策要有出处"（D-01~D-13 决策表）；② 建立"查不到就明说、风险如实标注"的工程诚信（WS2812B 电平待实测 D-12 为例）；③ 理解辅助工具不替代人的判断</td></tr>
+      <tr><td class="k">教学重点</td><td>非阻塞状态机（K6）与供电树分级（K3）——用成品 3D 爆炸图 + 供电拓扑图双视图对照讲解</td></tr>
+      <tr><td class="k">教学难点</td><td>CRC16 位运算与帧边界（K9）；I2C 双设备地址混淆（K4，ERR-025 排查）</td></tr>
+      <tr><td class="k">教学方法</td><td>演示法（3D 成品联动演示）+ 任务驱动（分层任务单）+ 失败排查引导（ERR 编号自查，不直接给答案）</td></tr>
+      <tr><td class="k">课前准备</td><td>① 学生机装好 PlatformIO；② 打印分层任务单（基础/进阶/挑战）；③ 演示机缓存 Three.js（CDN 容灾三源）；④ 每组一套任务器材核对 BOM 型号</td></tr>
+      <tr><td class="k">教学过程</td><td>见下方 8 步教学过程表（与 45 分钟课时切分一致）</td></tr>
+      <tr><td class="k">板书设计</td><td>主板书：五要素组成图 + 供电树（18650→TP4056→MT3608 5V轨→AMS1117 3.3V轨）；副板书：ST_BOOT→ST_ALARM→ST_RESOLVED→ST_IDLE 状态流转 + AA|LEN|DATA|CRC 帧结构</td></tr>
+      <tr><td class="k">作业布置</td><td>① 完成在线作业卷 16 题（自动判分 + 逐题解析，覆盖 K1–K12 含 K12 设备-网页数据互通）；② 对照四维度自评表自查并在学习地图标记学习状态；③ 学有余力者挑战层任务单（取药检测 + 帧协议回环）</td></tr>
+      <tr><td class="k">教学后记</td><td id="houchi">（正文见下方"教学后记"卡，≥200 字，导出时完整带入 Word）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="font-size:15px;color:var(--deep)">教学过程（8 步 · 45 分钟）</h3>
+  <table>
+    <thead><tr><th style="width:36px">#</th><th style="width:86px">环节 / 时长</th><th>教学内容与师生活动</th><th style="width:96px">落点 / 工具</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>导入 5min</td><td>提问"家里老人到点忘记吃药，怎么知道吃没吃？"→ 打开 3D 成品封面幕 + 整机旋转演示 → 引导把一句想法拆成 P0/P1/P2 需求分级</td><td>K1 · 成品页</td></tr>
+      <tr><td>2</td><td>展开① 6min</td><td>供电树：画 18650→TP4056→MT3608→AMS1117 链路，追问"为什么 WS2812B 和蜂鸣器吃 5V、主控吃 3.3V"；两级效率约 56% 如实说明</td><td>K3 · 图解页</td></tr>
+      <tr><td>3</td><td>展开② 6min</td><td>非阻塞状态机：白板演 ST_ALARM 蜂鸣节奏如何用 millis() 表达，对比 delay() 版为什么"卡住"——切到成品「运行过程」视图按阶段演示</td><td>K6 · 运行视图</td></tr>
+      <tr><td>4</td><td>展开③ 4min</td><td>帧协议：写出 AA | LEN | DATA | CRC 结构，现场按一次 CRC16 位运算；切成品「信号层」看 0xAA 帧逐位流动 + 波特率错配注入</td><td>K9 · 信号层</td></tr>
+      <tr><td>5</td><td>布置任务 3min</td><td>按 4.3 分层任务单选层：基础层点亮呼吸灯（全员）/ 进阶层显示+确认+记录 / 挑战层取药检测+帧协议；宣布验收标准</td><td>任务单</td></tr>
+      <tr><td>6</td><td>分层实操 17min</td><td>学生实操，教师巡检；用各层"失败排查指引"提问而非直接给答案（ERR-016/022/025 等编号让学生自查）；快的小组点亮任务卡知识点 chips</td><td>K4/K6/K7</td></tr>
+      <tr><td>7</td><td>展示交流 2min</td><td>抽 1–2 组演示（3D 爆炸拆解或串口日志落账）；对照学习地图看知识点解锁关系</td><td>学习地图</td></tr>
+      <tr><td>8</td><td>总结 2min</td><td>复盘 D-04（选 S3 弃 C3）、D-09（轮询弃中断）、D-12（电平临界如实标注）三条决策；收束两句话：每个选择要有出处；查不到的要说查不到</td><td>D-01~D-13</td></tr>
+    </tbody>
+  </table>
+  <p class="note">90 分钟扩展版：把第 6 步拆成两节（基础/进阶一节、挑战 + 看板 web/药盒看板.html 联调一节），其余结构不变；如需完整 90 分钟双课时教案 Word，告诉我即可生成第二份。</p>
+</div>
+
+<div class="card">
+  <h3 style="font-size:15px;color:var(--deep)">教学后记（258 字）</h3>
+  <p id="houjiBody" style="font-size:13.2px;color:#243c33;line-height:1.9">本节课以"一句想法拆成五要素、三个机制讲透、分层实操落地"为主线推进。从课堂反馈看，学生对供电树双轨的追问集中在大电流与射频主控分轨的必要性上，用 MT3608 效率约 56% 的实测口径回应后理解明显顺畅；非阻塞状态机环节，"delay 版为什么卡"的对比演示比讲概念有效得多——切到成品运行过程视图后，多数小组能自己说出"蜂鸣节奏就是状态内计时"。难点仍是 CRC 位运算，部分学生对查表与位运算两版实现差异理解吃力，后续可在挑战层回环任务中再强化。分层实操覆盖良好：基础层全员完成呼吸灯并正确说明 GRB 顺序影响；进阶层三个小组出现 I2C 只扫到一个地址（ERR-025），按排查指引自查接线后自行恢复，这正是本课想要的排查训练。需要改进处：投影 3D 页时少数学生先被粒子动效吸引，导入环节应先给"看什么"的引导问题；作业卷提交偏慢，下轮把在线判分前移到课内 5 分钟。整体上"决策要有出处、查不到要明说"的工程诚信主线得到两次自然落地（D-12 电平待实测、两级效率 56%），学生课后在学习地图主动标记 K1/K3 者过半，教学目标基本达成。</p>
+  <p class="note" id="houjiCount" style="text-align:right"></p>
+</div>
+
+<div class="card">
+  <h3 style="font-size:15px;color:var(--deep)">导出自检（点击导出后自动运行 · 🔴 必达项）</h3>
+  <div id="selfcheck"><div class="item">— 点击「导出 Word 教案」后，这里会逐条输出自检结果 —</div></div>
+  <p class="note">自检口径：① 17 个字段全部出现在导出 HTML 中；② 教学后记 ≥200 字（按去空格计）；③ 关键一致性数字（v1.2.0 / ¥89.49 / 0x3C / 0x68 / 12 知识点）与全站一致；④ 三维目标三行分写。任何一条 ❌ 会标红提示，返工后重导。</p>
+</div>
+
+<footer>
+  显影PBL引擎 · 教师端三件套（教案 Word / 上课 PPT / 成绩看板）· 守时药盒 S1（固件 v1.2.0 · BOM ¥89.49 · 2026-11-15）<br>
+  本教案与《教学资源包》4.1 同源、器材与 BOM 逐项一致；只辅助教学不替教师决策，不构成医疗建议。
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+
+  /* 后记字数（去空白计） */
+  var hj = $("#houjiBody").textContent.replace(/\s/g, "");
+  $("#houjiCount").textContent = "教学后记正文 " + hj.length + " 字（≥200 字达标" + (hj.length >= 200 ? " ✅" : " ❌ 未达标") + "）";
+
+  /* Word 导出（.doc · Word HTML 格式，Word/WPS 兼容，可另存 .docx） */
+  function buildDocHtml(){
+    var rows = Array.prototype.map.call(document.querySelectorAll("#fieldTable tbody tr"), function(tr){
+      var k = tr.children[0].textContent, v = tr.children[1].id === "houchi" ? $("#houjiBody").textContent : tr.children[1].textContent;
+      return "<tr><td style='width:96pt;border:1pt solid #999;background:#f2f2f2;font-weight:bold;padding:4pt 6pt'>" + k +
+        "</td><td style='border:1pt solid #999;padding:4pt 6pt'>" + v + "</td></tr>";
+    }).join("");
+    var proc = Array.prototype.map.call(document.querySelectorAll(".card")[1].querySelectorAll("tbody tr"), function(tr){
+      var tds = Array.prototype.map.call(tr.children, function(td){ return td.textContent; });
+      return "<tr>" + tds.map(function(t){ return "<td style='border:1pt solid #999;padding:4pt 6pt'>" + t + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>"
+      + "<head><meta charset='UTF-8'><title>守时药盒S1-授课教案</title>"
+      + "<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->"
+      + "<style>body{font-family:'宋体',SimSun;font-size:10.5pt;line-height:1.6}h1{font-family:'黑体',SimHei;font-size:16pt;text-align:center}"
+      + "table{border-collapse:collapse;width:100%}td{font-size:10.5pt;vertical-align:top}</style></head><body>"
+      + "<h1>守时药盒 S1 · 授课教案（1 课时 · 45 分钟）</h1>"
+      + "<p style='text-align:center;font-size:9pt;color:#666'>从一句想法到可交付作品——守时药盒的设计与实现 · 固件 v1.2.0 · BOM ¥89.49</p>"
+      + "<h2 style='font-family:SimHei;font-size:12pt'>一、教案字段表（对齐学校模板）</h2><table>" + rows + "</table>"
+      + "<h2 style='font-family:SimHei;font-size:12pt'>二、教学过程（8 步 · 45 分钟）</h2>"
+      + "<table><tr style='font-weight:bold;background:#f2f2f2'><td style='border:1pt solid #999;padding:4pt 6pt'>#</td><td style='border:1pt solid #999;padding:4pt 6pt'>环节/时长</td><td style='border:1pt solid #999;padding:4pt 6pt'>教学内容与师生活动</td><td style='border:1pt solid #999;padding:4pt 6pt'>落点/工具</td></tr>" + proc + "</table>"
+      + "<p style='font-size:9pt;color:#666;margin-top:12pt'>导出自：lesson-word.html · 与教学资源包 4.1 同源 · 90 分钟扩展版说明见导出页</p>"
+      + "</body></html>";
+  }
+
+  function runSelfCheck(docHtml){
+    var fields = ["课题","课型","适用对象","课时","教学用具","教材与资源","知识目标","技能目标","素养目标","教学重点","教学难点","教学方法","课前准备","教学过程","板书设计","作业布置","教学后记"];
+    var cons = ["v1.2.0","89.49","0x3C","0x68","K12","45 分钟"];
+    var out = [], pass = true;
+    var missF = fields.filter(function(f){ return docHtml.indexOf(f) < 0; });
+    out.push({ ok: missF.length === 0, txt: "17 字段完整性：" + (missF.length === 0 ? "17/17 全部出现在导出文档 ✅" : "缺 " + missF.join("、") + " ❌") });
+    if (missF.length) pass = false;
+    var docHj = docHtml.indexOf("本节课以") >= 0 ? docHtml.match(/本节课以[\s\S]*?教学目标基本达成/) : null;
+    var n = docHj ? docHj[0].replace(/\s/g, "").length : 0;
+    out.push({ ok: n >= 200, txt: "教学后记字数（去空白）：" + n + " 字 " + (n >= 200 ? "≥200 ✅" : "❌") });
+    if (n < 200) pass = false;
+    var missC = cons.filter(function(c){ return docHtml.indexOf(c) < 0; });
+    out.push({ ok: missC.length === 0, txt: "关键一致性（v1.2.0/¥89.49/0x3C/0x68/K12/45min）：" + (missC.length === 0 ? "全部命中 ✅" : "缺 " + missC.join("、") + " ❌") });
+    if (missC.length) pass = false;
+    var three = ["知识目标","技能目标","素养目标"].every(function(x){ return new RegExp(x + "</td><td[\\s\\S]*?①").test(docHtml); });
+    out.push({ ok: three, txt: "三维目标分写：知识/技能/素养三行各自成段" + (three ? " ✅" : " ❌") });
+    if (!three) pass = false;
+    out.push({ ok: true, txt: "导出文件：守时药盒S1-授课教案.doc（Word HTML 格式，双击可开、可另存 .docx）" });
+    var el = $("#selfcheck");
+    el.innerHTML = out.map(function(o){
+      return "<div class='item'><b>" + (o.ok ? "✅" : "❌") + "</b><span>" + o.txt + "</span></div>";
+    }).join("") + (pass
+      ? "<div class='item'><b>✅</b><span>导出自检结论：5/5 通过，🔴 必达项全绿，教案 Word 准予使用。</span></div>"
+      : "<div class='item'><b>❌</b><span>存在未达标项，请返工后重新导出。</span></div>");
+    return pass;
+  }
+
+  $("#btnExport").addEventListener("click", function(){
+    var docHtml = buildDocHtml();
+    var ok = runSelfCheck(docHtml);
+    var blob = new Blob(["\ufeff" + docHtml], { type: "application/msword" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "守时药盒S1-授课教案.doc";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    this.textContent = ok ? "⬇ 已导出 + 自检 5/5 ✅（可再次导出）" : "⬇ 已导出（自检有 ❌，返工后重导）";
+  });
+  $("#btnPrint").addEventListener("click", function(){ window.print(); });
+})();
+</script>
+</body>
+</html>

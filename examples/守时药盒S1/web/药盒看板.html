@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>守时药盒 S1 · 家属看板</title>
+<style>
+  :root{
+    --bg:#0b1311; --card:#141d24; --card2:#1b262f; --line:#243440;
+    --text:#e8f1f6; --muted:#8ba3b2; --accent:#34d399; --amber:#ffb648;
+    --green:#3ddc84; --red:#ff6b6b; --blue:#5aa9ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #112619 0%, var(--bg) 60%);
+    color:var(--text); font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    min-height:100vh; padding:18px 14px 40px; font-size:14px; line-height:1.55;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  h1{font-size:17px;font-weight:650;letter-spacing:.3px}
+  h1 span{color:var(--accent)}
+  .sub{font-size:11px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted);margin-right:5px}
+  .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .dot.off{background:var(--red)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .hero .big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .hero .lbl{font-size:12px;color:var(--muted)}
+  .batt{text-align:right}
+  .batt .val{font-size:20px;font-weight:650;color:var(--accent)}
+  .bar{height:6px;border-radius:3px;background:#0c151a;overflow:hidden;margin-top:6px;width:96px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#3ddc84);width:0%}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .slot{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px;position:relative;overflow:hidden}
+  .slot .idx{font-size:11px;color:var(--muted);letter-spacing:.5px}
+  .slot .time{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;margin:2px 0}
+  .slot .tag{font-size:11px;color:var(--muted)}
+  .slot .pill{position:absolute;right:9px;top:9px;font-size:10px;padding:2px 7px;border-radius:20px}
+  .pill.ok{background:rgba(61,220,132,.15);color:var(--green)}
+  .pill.no{background:rgba(255,107,107,.15);color:var(--red)}
+  .slot.next{border-color:rgba(46,230,197,.55);box-shadow:0 0 0 1px rgba(46,230,197,.18) inset}
+  .slot input[type=time]{width:100%;background:#0e171d;border:1px solid var(--line);color:var(--text);
+    border-radius:8px;padding:5px 7px;font-size:13px;font-family:inherit}
+  .slot input[type=time]:focus{outline:1px solid var(--accent)}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted);font-size:12.5px}
+  .row .v{font-size:13px}
+  button{font-family:inherit;font-size:13px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card2);color:var(--text);padding:9px 14px;cursor:pointer}
+  button.primary{background:linear-gradient(135deg,#0fa971,#34d399);color:#04211c;border:0;font-weight:650}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btns{display:flex;gap:9px;margin-top:12px}
+  .btns button{flex:1}
+  .log{font-size:12.5px}
+  .log .item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .log .t{color:var(--muted);font-variant-numeric:tabular-nums}
+  .log .s.ok{color:var(--green)}
+  .log .s.bad{color:var(--red)}
+  .addr{display:flex;gap:8px;margin-top:8px}
+  .addr input{flex:1;background:#0e171d;border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:9px 11px;font-size:13px;font-family:inherit}
+  .banner{font-size:12px;padding:9px 12px;border-radius:10px;margin-bottom:12px;display:none}
+  .banner.show{display:block}
+  .banner.warn{background:rgba(255,182,72,.12);border:1px solid rgba(255,182,72,.35);color:var(--amber)}
+  .banner.info{background:rgba(90,169,255,.1);border:1px solid rgba(90,169,255,.3);color:var(--blue)}
+  .foot{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;
+    background:#0d2b26;border:1px solid #1e5f54;color:#9ff5e6;padding:10px 18px;border-radius:12px;
+    font-size:13px;transition:.25s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:380px){ .hero .big{font-size:29px} .slots{grid-template-columns:1fr} }
+  /* ===== 统一导航栏（联动硬性要求①）===== */
+  #topnav{display:flex;align-items:center;gap:3px;padding:8px 10px;margin:-18px -14px 12px;flex-wrap:wrap;
+    background:rgba(7,12,16,.88);border-bottom:1px solid var(--line)}
+  #topnav b{font-size:12.5px;margin-right:6px;letter-spacing:.3px}
+  #topnav b i{color:var(--accent);font-style:normal}
+  #topnav a{color:var(--muted);text-decoration:none;font-size:11.5px;padding:3px 9px;border-radius:8px}
+  #topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,#34d399);font-weight:650}
+</style>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b>守时药盒 <i>S1</i></b>
+  <a href="../守时药盒S1-成品v3.html">3D 主成品</a>
+  <a href="../守时药盒S1-成品可视化.html">工程详图</a>
+  <a href="../守时药盒S1-教学资源包.html">教学资源</a>
+  <a href="../守时药盒S1-作业卷.html">作业卷</a>
+  <a href="../守时药盒S1-方案与过程回执.html">过程回执</a>
+  <a href="药盒看板.html" class="on">服药看板</a>
+  <a href="../lesson-word.html">教案</a>
+  <a href="../student-wall.html">成果墙</a>
+  <a href="../scoreboard.html">成绩看板</a>
+</nav>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>守时药盒 <span>S1</span> · 家属看板</h1>
+      <div class="sub"><span class="dot" id="dot"></span><span id="conn">正在连接设备…</span></div>
+    </div>
+    <div class="sub" id="clock">--:--</div>
+  </header>
+
+  <div class="banner warn" id="banner"></div>
+
+  <div class="card">
+    <div class="hero">
+      <div>
+        <div class="lbl">下次服药</div>
+        <div class="big" id="nextTime">--:--</div>
+        <div class="lbl" id="nextTip">--</div>
+      </div>
+      <div class="batt">
+        <div class="lbl">电量</div>
+        <div class="val" id="batt">--%</div>
+        <div class="bar"><i id="battBar"></i></div>
+        <div class="lbl" id="battMv" style="margin-top:4px">-- mV</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="k">设备状态</span><span class="v" id="devState">--</span></div>
+    <div class="row"><span class="k">固件版本</span><span class="v" id="fw">--</span></div>
+    <div class="row"><span class="k">设备时间</span><span class="v" id="devTime">--</span></div>
+    <div class="row"><span class="k">网络</span><span class="v" id="ip">--</span></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl" style="margin-bottom:9px">今日四次药</div>
+    <div class="slots" id="slots"></div>
+    <div class="btns">
+      <button id="savePlan" class="primary">保存服药计划</button>
+      <button id="refresh">刷新数据</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl" style="margin-bottom:6px">最近服药记录</div>
+    <div class="log" id="log"><div class="item"><span class="t">暂无记录</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">设备地址（同一 WiFi 下）</div>
+    <div class="addr">
+      <input id="addr" placeholder="192.168.1.23" inputmode="url">
+      <button id="saveAddr">保存</button>
+    </div>
+    <div class="foot" style="text-align:left;margin-top:8px">
+      药盒每 60 秒唤醒约 15 秒提供服务；若提示“休眠”，稍等再点刷新即可。
+    </div>
+  </div>
+
+  <div class="foot">
+    数据保存在药盒本机（NVS），不上传云端 · 参考价与方案见《守时药盒S1-方案与过程回执.html》
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   守时药盒 S1 单文件 Web 上位机
+   数据源：GET http://<device>/api/status
+           POST http://<device>/api/plan  {"slots":[{h,m,enabled,label}...]}
+   无设备时自动进入演示模式（MOCK），UI 完全一致
+   ========================================================= */
+
+const MOCK = {
+  fw:"1.2.0", time:"2026-11-10 07:31:12", batt_mv:3960, batt_pct:82, state:1,
+  slots:[
+    {id:1,h:7,m:30,enabled:1,label:"MORN",pill:1},
+    {id:2,h:12,m:30,enabled:1,label:"NOON",pill:1},
+    {id:3,h:18,m:30,enabled:1,label:"EVE",pill:0},
+    {id:4,h:21,m:0,enabled:1,label:"NIGHT",pill:1}
+  ],
+  log:[
+    {t:"2026-11-10 07:31",slot:1,status:1},
+    {t:"2026-11-09 21:04",slot:4,status:1},
+    {t:"2026-11-09 18:33",slot:3,status:1},
+    {t:"2026-11-09 12:41",slot:2,status:2}
+  ]
+};
+
+const SLOT_NAME = ["早间","午间","傍晚","夜间"];   // 中文标签仅用于界面显示（设备端用 ASCII）
+const STATE_TXT = {0:"启动中",1:"提醒中",2:"已确认",3:"低功耗待机"};
+
+const $ = id => document.getElementById(id);
+const store = {
+  get addr(){ return localStorage.getItem("pillbox_addr") || ""; },
+  set addr(v){ localStorage.setItem("pillbox_addr", v); }
+};
+
+let DATA = null, usingMock = false;
+
+/* ---------- 工具 ---------- */
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function pad(n){ return String(n).padStart(2,"0"); }
+
+/* 带超时的 fetch（设备可能正在深睡，避免界面卡住） */
+function fetchJson(url, opt={}, timeout=2500){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), timeout);
+  return fetch(url, {...opt, signal:ctrl.signal})
+    .then(r => { if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .finally(()=>clearTimeout(timer));
+}
+
+/* ---------- 渲染 ---------- */
+function minutesOf(s){ return s.h*60 + s.m; }
+
+function render(){
+  if(!DATA) return;
+
+  $("batt").textContent = DATA.batt_pct + "%";
+  $("battMv").textContent = DATA.batt_mv + " mV";
+  $("battBar").style.width = DATA.batt_pct + "%";
+  $("fw").textContent = DATA.fw || "--";
+  $("devTime").textContent = DATA.time || "--";
+  $("devState").textContent = STATE_TXT[DATA.state] ?? ("状态 " + DATA.state);
+  $("devState").style.color = DATA.state === 1 ? "var(--amber)" : "var(--text)";
+  $("ip").textContent = usingMock ? "演示数据" : (store.addr || "局域网设备");
+
+  // 下次服药
+  const nowMin = (() => {
+    const m = /(\d{2}):(\d{2})/.exec((DATA.time||"").slice(11)) || [];
+    return m.length ? (+m[1])*60 + (+m[2]) : 0;
+  })();
+  const enabled = DATA.slots.filter(s=>s.enabled);
+  let next = null, best = 1e9;
+  enabled.forEach(s=>{
+    const d = (minutesOf(s) - nowMin + 1440) % 1440;
+    if(d < best){ best = d; next = s; }
+  });
+  if(next){
+    $("nextTime").textContent = pad(next.h)+":"+pad(next.m);
+    const h = Math.floor(best/60), m = best%60;
+    $("nextTip").textContent = (best===0 ? "就是现在 · " : (h? h+" 小时 ":"") + m + " 分钟后 · ") + SLOT_NAME[next.id-1];
+  }
+
+  // 药格卡片
+  $("slots").innerHTML = DATA.slots.map(s=>{
+    const taken = (DATA.log||[]).some(r => r.slot===s.id && r.t.slice(0,10)===(DATA.time||"").slice(0,10) && r.status===1);
+    const isNext = next && next.id === s.id;
+    return `<div class="slot ${isNext?'next':''}">
+      <div class="idx">第 ${s.id} 格 · ${SLOT_NAME[s.id-1]}</div>
+      <input type="time" value="${pad(s.h)}:${pad(s.m)}" data-id="${s.id}" ${s.enabled?'':'disabled'}>
+      <div class="tag" style="display:flex;justify-content:space-between;margin-top:5px">
+        <span>${s.enabled?'已启用':'已停用'}</span>
+        <span style="color:${s.pill?'var(--green)':'var(--muted)'}">${s.pill?'药格有药':'待补药'}</span>
+      </div>
+      <span class="pill ${taken?'ok':'no'}">${taken?'已服':'待服'}</span>
+    </div>`;
+  }).join("");
+
+  // 记录
+  const log = DATA.log || [];
+  $("log").innerHTML = log.length ? log.map(r=>`
+    <div class="item">
+      <span class="t">${r.t} · 第 ${r.slot} 格</span>
+      <span class="s ${r.status===1?'ok':'bad'}">${r.status===1?'已服':'漏服'}</span>
+    </div>`).join("") : `<div class="item"><span class="t">暂无记录</span></div>`;
+}
+
+/* ---------- 拉取 ---------- */
+async function load(){
+  const addr = store.addr.trim();
+  if(!addr){
+    DATA = JSON.parse(JSON.stringify(MOCK)); usingMock = true;
+    setConn(false, "未配置设备地址 · 演示模式");
+    showBanner("info", "当前为演示数据。填入药盒 IP（如 192.168.1.23）并保存，即可读取真实数据。");
+    render(); return;
+  }
+  try{
+    const base = addr.startsWith("http") ? addr.replace(/\/$/,"") : "http://" + addr;
+    const d = await fetchJson(base + "/api/status", {}, 2500);
+    DATA = d; usingMock = false;
+    setConn(true, "已连接 · " + base.replace(/^https?:\/\//,""));
+    hideBanner();
+  }catch(e){
+    DATA = DATA || JSON.parse(JSON.stringify(MOCK));
+    setConn(false, "设备休眠或离线 · 显示上次数据");
+    showBanner("warn", "连不上设备（" + e.message + "）。药盒每 60 秒唤醒约 15 秒，稍等几秒点“刷新数据”重试；也可能是 IP 填错。");
+  }
+  render();
+}
+
+function setConn(ok, text){
+  const dot = $("dot");
+  dot.className = "dot " + (ok ? "on" : "off");
+  $("conn").textContent = text;
+}
+function showBanner(type, msg){
+  const b = $("banner");
+  b.className = "banner show " + type; b.textContent = msg;
+}
+function hideBanner(){ $("banner").className = "banner"; }
+
+/* ---------- 保存计划 ---------- */
+async function savePlan(){
+  if(!store.addr.trim()){ toast("请先填写设备地址"); return; }
+  const slots = [...document.querySelectorAll('#slots input[type=time]')].map(inp=>{
+    const [h,m] = inp.value.split(":").map(Number);
+    return {h, m, enabled: inp.disabled ? 0 : 1, label: ""};
+  });
+  if(slots.length !== 4 || slots.some(s=>Number.isNaN(s.h))){ toast("时间格式不正确"); return; }
+
+  const btn = $("savePlan"); btn.disabled = true;
+  try{
+    const base = store.addr.startsWith("http") ? store.addr.replace(/\/$/,"") : "http://" + store.addr;
+    await fetchJson(base + "/api/plan", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({slots})
+    }, 4000);
+    toast("计划已写入药盒");
+    await load();
+  }catch(e){
+    toast("保存失败：" + e.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ---------- 事件 ---------- */
+$("refresh").onclick = load;
+$("savePlan").onclick = savePlan;
+$("saveAddr").onclick = ()=>{
+  let v = $("addr").value.trim().replace(/^https?:\/\//,"").replace(/\/$/,"");
+  store.addr = v; toast("地址已保存"); load();
+};
+$("addr").value = store.addr;
+
+setInterval(()=>{
+  const d = new Date();
+  $("clock").textContent = pad(d.getHours())+":"+pad(d.getMinutes());
+}, 1000);
+
+load();
+</script>
+</body>
+</html>

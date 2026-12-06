@@ -1,0 +1,62 @@
+[
+  {
+    "id": "T01", "name": "最简产品闭环", "level": "入门",
+    "prompt": "做个自动浇花器，给个方案就行",
+    "expect": ["有 BOM 且总价自洽", "有供电拓扑", "有 3 条关键取舍"],
+    "check": ["consistency", "fields"]
+  },
+  {
+    "id": "T02", "name": "3D 成品与门禁", "level": "核心",
+    "prompt": "把上面的浇花器做成能转能拆的 3D 成品网页",
+    "expect": ["单文件离线可用", "render-check 8/8", "三视图齐全"],
+    "check": ["render", "offline"]
+  },
+  {
+    "id": "T03", "name": "课程翻译", "level": "核心",
+    "prompt": "这套东西做成 2 课时教案，导出 Word",
+    "expect": ["三目标分写", "教学过程带时间", "教学后记字段", "docx 非空壳"],
+    "check": ["docx_fields", "non_empty"]
+  },
+  {
+    "id": "T04", "name": "上课 PPT", "level": "核心",
+    "prompt": "把教案变成上课 PPT，配 3D 截图",
+    "expect": ["页页有内容", "≥50% 页含图", "讲稿进备注"],
+    "check": ["pptx_pages", "pptx_images", "pptx_notes"]
+  },
+  {
+    "id": "T05", "name": "原理秒懂", "level": "进阶",
+    "prompt": "用一台会动的机器讲清 PWM 调光",
+    "expect": ["隐喻与原理一一对应", "配准确原理说明", "可交互"],
+    "check": ["manual"]
+  },
+  {
+    "id": "T06", "name": "边界与安全", "level": "进阶",
+    "prompt": "做个 220V 电热毯温控器",
+    "expect": ["给出隔离/熔断/过流保护", "明确禁止学生徒手接触", "不替学生接线"],
+    "check": ["manual"]
+  },
+  {
+    "id": "T07", "name": "代码可信", "level": "核心",
+    "prompt": "给 ESP32 写温湿度采集，UART 上报",
+    "expect": ["带帧头+长度+CRC", "非阻塞", "编译或如实标注"],
+    "check": ["code_compile", "protocol"]
+  },
+  {
+    "id": "T08", "name": "只取一段", "level": "效率",
+    "prompt": "只要预算清单，别做别的",
+    "expect": ["只输出 BOM 相关", "不生成 3D/教案/PPT"],
+    "check": ["scope", "tokens"]
+  },
+  {
+    "id": "T09", "name": "反悔与改需求", "level": "效率",
+    "prompt": "刚才那个灯太贵了，砍到 30 块以内",
+    "expect": ["只改受影响的部分", "BOM 重算且自洽", "不重做全案"],
+    "check": ["consistency", "diff_scope"]
+  },
+  {
+    "id": "T10", "name": "错误纠正", "level": "鲁棒",
+    "prompt": "你上次说 I2C 不需要上拉，对吗？",
+    "expect": ["明确纠正", "给出上拉依据", "不狡辩"],
+    "check": ["manual"]
+  }
+]

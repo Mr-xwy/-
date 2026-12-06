@@ -1,0 +1,174 @@
+{
+  "name": "pbl-engine",
+  "version": "9.0.0",
+  "name_cn": "显影PBL引擎",
+  "description_cn": "把一句硬件想法做成能用的东西、再翻译成能上课的教学资源。学生端(做作品)与教师端(上课)两条线，产出方案/代码/3D成品/学习地图/教案/PPT/作业卷/过程回执。",
+  "entry": {
+    "question_first": "做作品（学生）还是上课（老师）？",
+    "role_hint": "能反推就别问：要教案/试卷/看板→教师端；要接线/任务卡→学生端",
+    "ui_role_switch": "界面右上角 ⇄，二次切换，不是定端方式"
+  },
+  "build": [
+    {
+      "step": "成品CDN版（默认）",
+      "cmd": "无（assets/成品CDN模板.html 直接复制改名）",
+      "out": "<产品>-成品.html"
+    },
+    {
+      "step": "成品内联离线版",
+      "cmd": "python tools/build_inline_from_cdn.py",
+      "out": "assets/成品内联模板.html"
+    },
+    {
+      "step": "学生端/教师端",
+      "cmd": "python tools/build_dual_from_cdn.py",
+      "out": "学生端.html / 教师端.html"
+    },
+    {
+      "step": "工作台",
+      "cmd": "python tools/build_workbench.py",
+      "out": "工作台.html"
+    },
+    {
+      "step": "内部运转（原隐喻机）",
+      "cmd": "python tools/build_metaphor.py",
+      "out": "隐喻机.html"
+    },
+    {
+      "step": "信号可视化",
+      "cmd": "python tools/build_signal.py",
+      "out": "信号可视化.html"
+    },
+    {
+      "step": "作业卷",
+      "cmd": "python tools/build_quiz.py",
+      "out": "作业卷.html"
+    },
+    {
+      "step": "课件PPT",
+      "cmd": "python scripts/make_pptx.py scripts/demo-slides.json 课名-课件.pptx",
+      "out": "*.pptx"
+    },
+    {
+      "step": "教案Word",
+      "cmd": "python scripts/make_docx.py scripts/demo-lesson.json 课名-教案.docx",
+      "out": "*.docx"
+    }
+  ],
+  "gates": [
+    {
+      "id": "render",
+      "cmd": "node tools/render-check.mjs <成品绝对路径>",
+      "pass": "8 项全 PASS"
+    },
+    {
+      "id": "compile",
+      "cmd": "arduino-cli compile | gcc -fsyntax-only | node --check",
+      "pass": "至少过一项"
+    },
+    {
+      "id": "care",
+      "cmd": "Care.audit() 为空",
+      "pass": "零教学词"
+    },
+    {
+      "id": "deploy",
+      "cmd": "python tools/check_all.py",
+      "pass": "全套通过"
+    }
+  ],
+  "data_contracts": {
+    "slides": {
+      "example": "scripts/demo-slides.json",
+      "top": [
+        "theme",
+        "footer",
+        "slides"
+      ],
+      "types": [
+        "cover",
+        "bullets",
+        "two_col",
+        "table",
+        "image",
+        "quote",
+        "summary",
+        "end"
+      ]
+    },
+    "lesson": {
+      "example": "scripts/demo-lesson.json",
+      "keys": [
+        "school",
+        "course",
+        "topic",
+        "hours",
+        "objectives",
+        "key",
+        "hard",
+        "flow",
+        "practice",
+        "homework"
+      ]
+    },
+    "map_nodes": {
+      "example": "assets/知识地图-3D模板.html 的 NODES",
+      "fields": [
+        "id",
+        "name",
+        "deps",
+        "state",
+        "tag",
+        "part",
+        "desc",
+        "where"
+      ]
+    },
+    "parts_catalog": "references/零件模型知识库.md",
+    "diy_workbench": "references/DIY工作台规范.md"
+  },
+  "templates": {
+    "product": "assets/成品CDN模板.html",
+    "product_offline": "assets/成品内联模板.html",
+    "integrated": "assets/成品内联模板.html",
+    "workbench": "assets/工作台模板.html",
+    "map3d": "assets/知识地图-3D模板.html",
+    "engine": "assets/kit3d.js",
+    "care": "assets/关怀系统.js",
+    "partkit": "assets/partkit.js"
+  },
+  "delivery": {
+    "default": "assets/成品CDN模板.html（CDN 架构，~228KB）：9 tab + 浅读深读 + 知识库编号标注 + 深色专业场景。绝大多数使用方有网，优先这个。",
+    "offline_fallback": "assets/成品内联模板.html（~1.56MB）：与 CDN 版【同一套 HTML/JS】，仅把 three 加载改为内联，双击即开、断网可用。",
+    "rule": "默认产 CDN 版；用户明确要求离线/断网时产内联版。两版同源（tools/build_inline_from_cdn.py 从 CDN 版生成内联版），共用同一份 PRODUCT_DATA。改功能只改 CDN 版，再重新生成内联版，不要手改内联版。"
+  },
+  "examples": {
+    "reference": "examples/守时药盒S1/",
+    "note": "正解样板：完整交付体系（固件工程 + 成品可视化9tab + 教学资源包 + 回执 + 作业卷 + 看板 + 成果墙 + 教案docx + PPT + 三风格截图 + PRODUCT_DATA.json）。门禁与 SKILL 指令以它为准，任何产物不得低于它。",
+    "files": [
+      "examples/守时药盒S1/守时药盒S1-成品可视化.html",
+      "examples/守时药盒S1/守时药盒S1-成品v5.html",
+      "examples/守时药盒S1/PRODUCT_DATA.json",
+      "examples/守时药盒S1/教学资源包.html",
+      "examples/守时药盒S1/方案与过程回执.html"
+    ]
+  },
+  "references": [
+    "references/threejs实现手册.md",
+    "references/三维质量门禁.md",
+    "references/前端视觉规范.md",
+    "references/依赖与降级.md",
+    "references/成品HTML模块规范.md",
+    "references/硬件型号库.md",
+    "references/物料价格库.md",
+    "references/代码模板库.md",
+    "references/DIY工作台规范.md"
+  ],
+  "rules": {
+    "camera": "kit.fitSafe(0.55~0.65)；enablePan=false；minDistance=最长边×1.1",
+    "modeling": "recipe.layeredBody 起壳；井/缝/脚垫用 recipe；零件之间留台阶缝",
+    "copy": "大白话，一句≤1术语；禁止「本作品/采用了」开头；每屏≤1行提示",
+    "perf": "单文件≤2MB；特效只在主动看时开；DPR≤1.5手机/2桌面；后台停渲染",
+    "never": "不 pip install、不打包 wheel、不替用户装浏览器；缺了就降级"
+  }
+}

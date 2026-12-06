@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守时药盒 S1 · 作业卷（在线判分）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='4'%20fill='%23071009'/%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1210; --panel:#111a21; --panel2:#151f28; --line:#233240;
+  --text:#e6f1f7; --muted:#8ba3b2; --accent:#34d399; --amber:#ffb648;
+  --green:#3ddc84; --red:#ff6b6b; --blue:#5aa9ff; --violet:#b98cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 500px at 60% -8%, #112719 0%, var(--bg) 55%);
+  color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.75;padding:26px 16px 60px}
+.wrap{max-width:920px;margin:0 auto}
+/* ===== 统一导航栏（联动硬性要求①）===== */
+#topnav{position:relative;z-index:30;display:flex;align-items:center;gap:4px;padding:10px 14px;margin:-26px -16px 20px;
+  background:rgba(7,12,16,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);flex-wrap:wrap}
+#topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px}
+#topnav b i{color:var(--accent);font-style:normal}
+#topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+#topnav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+#topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,#34d399);font-weight:650}
+.hero h1{font-size:23px;font-weight:750}
+.hero h1 b{color:var(--accent)}
+.hero .sub{color:var(--muted);font-size:13px;margin-top:6px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.meta span{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.meta span b{color:var(--accent)}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 6px}
+.btns button{font-family:inherit;font-size:13px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);padding:9px 16px;cursor:pointer;transition:.15s}
+.btns button:hover{border-color:rgba(46,230,197,.5)}
+.btns button.primary{background:linear-gradient(135deg,#0fa971,#34d399);color:#04211c;border:0;font-weight:650}
+.btns button.on{background:rgba(255,182,72,.18);border-color:rgba(255,182,72,.5);color:var(--amber)}
+h2{font-size:16.5px;font-weight:700;margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.q.right{border-color:rgba(61,220,132,.55)}
+.q.wrong{border-color:rgba(255,107,107,.55)}
+.q .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.q .qtext{font-size:13.4px;font-weight:600;color:#e2eef6}
+.q .qt{font-size:11px;color:var(--muted);white-space:nowrap}
+.q .opts{display:grid;gap:6px;margin:8px 0}
+.q label.opt{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#cfe0ea;cursor:pointer;
+  background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;transition:.15s}
+.q label.opt:hover{border-color:rgba(46,230,197,.45)}
+.q label.opt.pick{border-color:var(--accent);background:rgba(46,230,197,.08)}
+.q label.opt.good{border-color:rgba(61,220,132,.6);background:rgba(61,220,132,.10)}
+.q label.opt.bad{border-color:rgba(255,107,107,.6);background:rgba(255,107,107,.10)}
+.q input{accent-color:var(--accent)}
+.tf{display:flex;gap:10px}
+.tf label.opt{min-width:110px;justify-content:center}
+.q textarea{width:100%;min-height:74px;background:#0a1218;border:1px solid var(--line);border-radius:9px;
+  color:var(--text);font-family:inherit;font-size:13px;padding:9px 11px;resize:vertical}
+.q textarea:focus{outline:1px solid var(--accent)}
+.cps{margin-top:8px;display:grid;gap:5px}
+.cps label{display:flex;gap:8px;align-items:flex-start;font-size:12.4px;color:#c3d6e2;cursor:pointer}
+.cps input{margin-top:3px;accent-color:var(--green)}
+.exp{display:none;margin-top:9px;font-size:12.4px;color:#bfe8dd;background:rgba(90,169,255,.07);
+  border:1px dashed rgba(90,169,255,.4);border-radius:9px;padding:9px 12px;line-height:1.7}
+.exp b{color:var(--amber)}
+.q.scored .exp{display:block}
+body.key-on .exp{display:block}
+.namebar{display:flex;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.namebar label{font-size:12.4px;color:var(--muted)}
+.namebar input{background:#0a1218;border:1px solid var(--line);border-radius:8px;color:var(--text);
+  font-family:inherit;font-size:13px;padding:6px 10px;width:130px}
+.pname{display:none;font-size:13px;margin-bottom:10px}
+#result{display:none;background:var(--panel);border:1px solid rgba(46,230,197,.4);border-radius:12px;padding:16px 18px;margin:16px 0}
+#result.on{display:block}
+#result .big{font-size:30px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+#result .big small{font-size:13px;color:var(--muted);font-weight:400}
+.kbar{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:12px}
+.kbar .lb{width:158px;color:var(--muted);white-space:nowrap}
+.kbar .tr{flex:1;height:8px;background:#0a1218;border-radius:4px;overflow:hidden}
+.kbar .tr i{display:block;height:100%;background:linear-gradient(90deg,#0fa971,#34d399)}
+.kbar .v{width:64px;text-align:right;font-variant-numeric:tabular-nums;color:#cfe0ea}
+.note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+.okbox{background:rgba(61,220,132,.07);border:1px solid rgba(61,220,132,.3);border-radius:10px;
+  padding:11px 14px;font-size:12.6px;color:#b9f2d0;margin:10px 0}
+footer{margin-top:30px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.8}
+/* ===== 打印（A4 纸面版）===== */
+@media print{
+  body{background:#fff !important;color:#000;font-size:12.5px;padding:0}
+  #topnav,.btns,.note,.hud,.q textarea{display:none !important}
+  .wrap{max-width:100%}
+  .pname{display:block}
+  .namebar{display:none}
+  .q{background:#fff;border:1px solid #999;border-radius:6px;padding:9px 12px;margin-bottom:9px;page-break-inside:avoid}
+  .q .qtext{color:#000}
+  .q label.opt{background:#fff;border:1px solid #bbb;color:#000}
+  .q label.opt.pick,.q label.opt.good,.q label.opt.bad{background:#fff !important;border-color:#bbb !important}
+  .q input[type=radio]{-webkit-appearance:none;appearance:none;width:11px;height:11px;border:1.4px solid #555;border-radius:50%;display:inline-block;flex:none;margin-top:4px}
+  .cps label{color:#222}
+  .cps input{width:11px;height:11px;border:1.4px solid #555;-webkit-appearance:none;appearance:none;display:inline-block}
+  .exp{display:none;background:#fff;border:1px dashed #999;color:#222}
+  body.key-on .exp{display:block}
+  #result{display:none !important}
+  h2{color:#000;border-color:#000}
+  .hero h1 b,.meta span b{color:#000}
+  .meta span{border-color:#999;color:#333}
+  footer{color:#555}
+}
+</style>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b>守时药盒 <i>S1</i></b>
+  <a href="守时药盒S1-成品v3.html">3D 主成品</a>
+  <a href="守时药盒S1-成品可视化.html">工程详图</a>
+  <a href="守时药盒S1-教学资源包.html">教学资源</a>
+  <a href="守时药盒S1-作业卷.html" class="on">作业卷</a>
+  <a href="守时药盒S1-方案与过程回执.html">过程回执</a>
+  <a href="web/药盒看板.html">服药看板</a>
+  <a href="lesson-word.html">教案</a>
+  <a href="student-wall.html">成果墙</a>
+  <a href="scoreboard.html">成绩看板</a>
+</nav>
+<div class="wrap">
+
+<header class="hero">
+  <h1>守时药盒 <b>S1</b> · 作业卷（在线判分）</h1>
+  <div class="sub">pbl-engine 环节 4 · 出题组卷 —— 题目全部出自本作品真实用到的技术（K1–K12），与《教学资源包》4.4 题库同源</div>
+  <div class="meta">
+    <span><b>16 题</b>（单选 7 + 判断 6 + 简答 2 + 实操 1）</span>
+    <span><b>满分 100</b></span>
+    <span><b>建议 40 分钟</b></span>
+    <span><b>覆盖 K1–K12</b></span>
+    <span>判分在本机完成，<b>不上传、无排名、无评语</b></span>
+  </div>
+  <div class="btns hud">
+    <button class="primary" id="btnScore">提交判分</button>
+    <button id="btnKey">讲评版（教师用）</button>
+    <button id="btnPrint">打印 A4 试卷</button>
+    <button id="btnReset">重做（清空本机作答）</button>
+  </div>
+</header>
+
+<div class="namebar">
+  <label>姓名：<input id="fName"></label>
+  <label>班级：<input id="fCls"></label>
+  <label>日期：<input id="fDate" placeholder="YYYY-MM-DD"></label>
+  <span style="flex:1"></span>
+  <span class="note" style="margin:0">姓名班级仅保存在本机浏览器，用于打印卷头。</span>
+</div>
+<div class="pname">姓名：____________　　班级：____________　　日期：____________</div>
+
+<h2>一、客观题（单选 7 × 6 分 + 判断 6 × 3 分 = 60 分 · 自动判分）</h2>
+<div id="obj"></div>
+
+<h2>二、主观与实操（35 分 · 对照判分点自查计分）</h2>
+<div id="sub"></div>
+
+<div id="result"></div>
+
+<div class="okbox">本卷只做学习自检与课堂练习辅助：判分结果仅保存在本机浏览器（localStorage），无排名、无评语、不构成任何评价结论；实操题须在真实器材上完成，安全规范见《教学资源包》任务单。</div>
+
+<footer>
+  显影PBL引擎 · 环节 4 出题组卷 · 守时药盒 S1（固件 v1.2.0 · BOM ¥89.49 · 2026-11-11）<br>
+  题目来源：教学资源包 4.2 知识点 K1–K12 与 4.4 题库底稿；教学资源只辅助教学，不构成医疗建议。
+</footer>
+
+</div>
+<script>
+(function(){
+  "use strict";
+  /* ---------- 题库（与教学资源包 4.2/4.4 同源；k=知识点，pts=分值）---------- */
+  var QS = [
+    {n:1, t:"single", k:["k-02"], pts:6, ans:"C",
+     q:"本作品主控选 ESP32-S3-WROOM-1 而非 ESP32-C3-MINI-1，最主要依据是：",
+     opts:["A. S3 便宜","B. S3 主频一定更快，所以任何项目都该选它","C. 本设计需要 13 个 IO 且留扩展余量，C3 是省约 10 元的降本备选","D. C3 不支持 WiFi"],
+     exp:"<b>答案 C。</b>选型看需求（IO 数量/供电/扩展），价格是次要项（D-04）；A 与事实相反（S3 更贵），B 是\u201c唯参数论\u201d陷阱，D 错——C3 同样支持 WiFi。"},
+    {n:2, t:"single", k:["k-05"], pts:6, ans:"C",
+     q:"下列哪组 GPIO 在 ESP32-S3 上不应作普通 IO 使用：",
+     opts:["A. GPIO8 / GPIO9","B. GPIO10–13","C. GPIO26–37（Flash/PSRAM）","D. GPIO17 / GPIO18"],
+     exp:"<b>答案 C。</b>GPIO26–37 接 Flash/PSRAM 专用；GPIO0/45/46（strapping）与 GPIO19/20（USB）同样要避让（config.h 引脚注释、CS-064）。"},
+    {n:3, t:"single", k:["k-03"], pts:6, ans:"B",
+     q:"蜂鸣器（峰值约 30mA）的正确驱动方式是：",
+     opts:["A. GPIO 引脚直接灌电流","B. 经 S8050 低边开关 + 1kΩ 基极电阻","C. 并联在 WS2812B 的供电线上","D. 接 3.3V 常亮"],
+     exp:"<b>答案 B。</b>30mA 超出 IO 安全灌电流，低边开关是标准做法（D-08）；A 会损伤 IO，C 会干扰灯带数据，D 不受控。"},
+    {n:4, t:"single", k:["k-08"], pts:6, ans:"C",
+     q:"下列哪一项不是本作品的省电手段：",
+     opts:["A. 60s 定时唤醒比对服药计划","B. AO3400 给 TCRT5000 供电做门控（采样 4ms）","C. 把 OLED 常亮对比度拉满","D. 无事立即回深睡"],
+     exp:"<b>答案 C。</b>OLED 常亮高对比度是耗电大户，与省电目标相反；A/B/D 分别对应深睡轮询（D-09）、门控占空比＜1%（D-07）与深睡回睡。"},
+    {n:5, t:"single", k:["k-01"], pts:6, ans:"B",
+     q:"按\u201c系统组成五要素\u201d划分，本作品属于\u201c感知\u201d要素的器件组合是：",
+     opts:["A. OLED 屏 + 蜂鸣器","B. TCRT5000 ×4 + 确认按键","C. 18650 电池 + TP4056","D. 3D 打印外壳 + 药仓"],
+     exp:"<b>答案 B。</b>五要素：主控 = ESP32-S3，感知 = TCRT5000（取药检测）+ 按键（确认），执行 = 蜂鸣器 + WS2812B + OLED，电源 = 18650 链，结构 = 3D 打印壳（方案 1.1/1.3、K1）。"},
+    {n:6, t:"single", k:["k-04"], pts:6, ans:"B",
+     q:"OLED（0x3C）与 DS3231（0x68）共用同一条 I2C 总线却不冲突，原因是：",
+     opts:["A. 两个设备分时复用同一个地址","B. 两者地址不同，且程序设置了 20ms 超时保护","C. 各自使用一条独立的 SDA 线","D. 两者工作电压不同所以互不影响"],
+     exp:"<b>答案 B。</b>I2C 靠地址区分设备：0x3C 与 0x68 错开，再加 Wire.setTimeOut(20ms) 防总线卡死（CS-017、ERR-025、K4）。"},
+    {n:7, t:"single", k:["k-12"], pts:6, ans:"B",
+     q:"网页看板要读取\u201c已服/漏服\u201d历史记录，应访问设备的哪个接口：",
+     opts:["A. /api/status","B. /api/log","C. /api/plan","D. /api/wifi"],
+     exp:"<b>答案 B。</b>/api/status = 当前状态（下一格时间/电量），/api/plan = 读写服药计划，/api/log = 服药记录历史（main.cpp HTTP 段、模板 23、K12）。"},
+    {n:8, t:"tf", k:["k-09"], pts:3, ans:"T",
+     q:"UART 通信中 CRC 校验失败的帧应整帧丢弃，并向对端回错误码。",
+     exp:"<b>√。</b>CS-019/090：CRC 失败丢帧并回 RSP_ERROR(0x83)，绝不能带错使用载荷（K9、模板 22）。"},
+    {n:9, t:"tf", k:["k-03"], pts:3, ans:"F",
+     q:"WS2812B 用 5V 供电时，ESP32 的 3.3V 数据电平在所有批次上都绝对可靠。",
+     exp:"<b>×。</b>5V 供电时数据高电平门限 0.7×VDD≈3.5V，3.3V 处于临界、存在批次差异；作品里如实标为\u201c待实测\u201d（D-12），备选 74AHCT125（库外）。"},
+    {n:10, t:"tf", k:["k-06"], pts:3, ans:"F",
+     q:"非阻塞编程意味着程序里完全不能出现任何形式的短暂延时。",
+     exp:"<b>×。</b>非阻塞指不用长 delay 卡主流程；采样前给传感器 4ms 上电稳定这类短延时是允许的（TCRT_PWR_SETTLE_MS=4，CS-009）。"},
+    {n:11, t:"tf", k:["k-07"], pts:3, ans:"T",
+     q:"按键消抖的做法是：电平变化后 20ms 内再变化就重新计时，稳定 20ms 才认定一次按压。",
+     exp:"<b>√。</b>pollButton() 记录电平变化时刻，稳定 20ms 才认（模板 2、CS-016、K7）。"},
+    {n:12, t:"tf", k:["k-10"], pts:3, ans:"F",
+     q:"只要某一次读到\u201c无药\u201d电平，就可以立刻判定该格取药完成。",
+     exp:"<b>×。</b>单次电平会被抖动/临时遮挡误触发；必须判边沿（前一拍有药、这一拍无药）并配合门控采样（K10、D-06）。"},
+    {n:13, t:"tf", k:["k-11"], pts:3, ans:"T",
+     q:"上电初始化时应先让蜂鸣器和 LED 保持关闭，等状态机确认后再输出。",
+     exp:"<b>√。</b>失效安全默认态（CS-020）：上电先置安全态（蜂鸣器关/LED 灭/传感器断电），错误不静默（CS-023、K11）。"},
+    {n:14, t:"self", k:["k-03"], pts:15, per:3,
+     q:"（简答）画出本作品供电树，说明 5V 轨与 3.3V 轨各喂哪些负载，并解释为什么主控必须经 AMS1117 而不能直接吃 5V。",
+     cps:["链路完整：USB-C → TP4056 → 18650 → MT3608 → 5V 轨 → AMS1117 → 3.3V 轨",
+          "5V 轨负载写对：WS2812B ×4、蜂鸣器",
+          "3.3V 轨负载写对：ESP32-S3、OLED、DS3231、TCRT（经 AO3400 门控）",
+          "说出主控不能直接吃 5V 的原因（模组供电范围 3.0–3.6V，来自 hw-esp32-s3-wroom-1）",
+          "标注了任一出处或数值（射频峰值 ≥500mA 电源余量 / DS3231 ±2ppm / 两级效率约 56% 等）"],
+     exp:"<b>判分点自查：</b>每勾选 1 条得 3 分，共 15 分。参考见《教学资源包》4.2 K3 与回执 1.3 供电拓扑。"},
+    {n:15, t:"self", k:["k-10"], pts:15, per:3,
+     q:"（简答）\u201c有药→无药\u201d为什么用边沿判定而不是单次读一次电平？这套方案在什么场景会失效？失效了怎么办？",
+     cps:["说出单次电平受抖动/临时遮挡影响，会误判",
+          "说出边沿判定 = 前一拍有药、这一拍无药",
+          "失效场景写对：深色胶囊反光弱 / 药片贴壁等",
+          "对策写对：抬高传感器距离 / 换机械（微动）开关",
+          "提到\u201c如实记录限制，不硬凑数据\u201d或引用 D-06"],
+     exp:"<b>判分点自查：</b>每勾选 1 条得 3 分，共 15 分。参考见《教学资源包》4.2 K10 与 4.4 题 9 判分点。"},
+    {n:16, t:"self", k:["k-06","k-07","k-11"], pts:10, per:2,
+     q:"（实操）完成《教学资源包》4.3 基础层任务：点亮\u201c该吃哪一格\u201d呼吸灯，并对照 7 项自检清单逐条打勾。",
+     cps:["编译零报错","呼吸灯效节奏与 main.cpp 公式一致（420ms 周期正弦）","串口日志打印固件版本号 v1.2.0",
+          "7 项自检清单逐条打勾并截图","引脚接线与接线图/成品页逐脚一致（GPIO4 + 330Ω → DIN）"],
+     exp:"<b>判分点自查：</b>每勾选 1 条得 2 分，共 10 分。任务步骤与失败排查见《教学资源包》4.3 基础层。"}
+  ];
+
+  /* ---------- 渲染 ---------- */
+  var objBox = document.getElementById("obj"), subBox = document.getElementById("sub");
+  function qHTML(q){
+    var diffMap = {"k-01":1,"k-02":1,"k-03":2,"k-04":2,"k-05":2,"k-06":2,"k-07":1,"k-08":3,"k-09":3,"k-10":2,"k-11":2,"k-12":2};
+    var dmax = Math.max.apply(null, q.k.map(function(x){ return diffMap[x]||2; }));
+    var head = '<div class="qhead"><span class="qtext">题 '+q.n+'（'+(q.t==="single"?"单选":q.t==="tf"?"判断":"自查")+' · '+
+      q.k.map(function(x){ return x.toUpperCase(); }).join(" / ")+' · '+(q.t==="self" ? q.pts+" 分 · "+q.per+" 分/条" : q.pts+" 分")+'）</span>'+
+      '<span class="qt">'+"★".repeat(dmax)+'</span></div>';
+    var body = '<div>'+q.q+'</div>';
+    if (q.t === "single"){
+      body += '<div class="opts">'+q.opts.map(function(o,i){
+        return '<label class="opt"><input type="radio" name="q'+q.n+'" value="'+o.charAt(0)+'"><span>'+o+'</span></label>';
+      }).join("")+'</div>';
+    } else if (q.t === "tf"){
+      body += '<div class="opts tf">'+
+        '<label class="opt"><input type="radio" name="q'+q.n+'" value="T"><span>√ 正确</span></label>'+
+        '<label class="opt"><input type="radio" name="q'+q.n+'" value="F"><span>× 错误</span></label></div>';
+    } else {
+      body += '<textarea id="ta'+q.n+'" placeholder="在此作答（仅保存在本机）"></textarea>'+
+        '<div class="cps"><b style="font-size:12px;color:var(--amber)">判分点自查（每条 '+q.per+' 分，做完勾选）：</b>'+
+        q.cps.map(function(c,i){ return '<label><input type="checkbox" data-q="'+q.n+'" data-i="'+i+'"><span>'+c+'</span></label>'; }).join("")+'</div>';
+    }
+    body += '<div class="exp">'+q.exp+'</div>';
+    return '<div class="q" id="q'+q.n+'">'+head+body+'</div>';
+  }
+  objBox.innerHTML = QS.filter(function(q){ return q.t !== "self"; }).map(qHTML).join("");
+  subBox.innerHTML = QS.filter(function(q){ return q.t === "self"; }).map(qHTML).join("");
+
+  /* ---------- 本机持久化 ---------- */
+  var KEY = "pillbox-quiz-v1";
+  function save(){
+    var d = { name:document.getElementById("fName").value, cls:document.getElementById("fCls").value,
+      date:document.getElementById("fDate").value, ans:{}, cps:{} };
+    QS.forEach(function(q){
+      if (q.t === "self"){
+        d.ans["q"+q.n] = document.getElementById("ta"+q.n).value;
+        d.cps["q"+q.n] = [];
+        Array.prototype.forEach.call(document.querySelectorAll('input[type=checkbox][data-q="'+q.n+'"]'), function(c){
+          if (c.checked) d.cps["q"+q.n].push(c.dataset.i);
+        });
+      } else {
+        var v = document.querySelector('input[name="q'+q.n+'"]:checked');
+        d.ans["q"+q.n] = v ? v.value : "";
+      }
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){}
+  }
+  function restore(){
+    var d; try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ d = null; }
+    if (!d) return;
+    document.getElementById("fName").value = d.name || "";
+    document.getElementById("fCls").value = d.cls || "";
+    document.getElementById("fDate").value = d.date || "";
+    QS.forEach(function(q){
+      if (q.t === "self"){
+        document.getElementById("ta"+q.n).value = d.ans["q"+q.n] || "";
+        (d.cps["q"+q.n] || []).forEach(function(i){
+          var c = document.querySelector('input[type=checkbox][data-q="'+q.n+'"][data-i="'+i+'"]');
+          if (c) c.checked = true;
+        });
+      } else if (d.ans["q"+q.n]){
+        var r = document.querySelector('input[name="q'+q.n+'"][value="'+d.ans["q"+q.n]+'"]');
+        if (r){ r.checked = true; r.closest("label").classList.add("pick"); }
+      }
+    });
+  }
+  restore();
+  ["fName","fCls","fDate"].forEach(function(id){ document.getElementById(id).addEventListener("input", save); });
+  Array.prototype.forEach.call(document.querySelectorAll("input[type=radio]"), function(r){
+    r.addEventListener("change", function(){
+      document.querySelectorAll('input[name="'+r.name+'"]').forEach(function(x){ x.closest("label").classList.remove("pick"); });
+      r.closest("label").classList.add("pick"); save();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("input[type=checkbox]"), function(c){
+    c.addEventListener("change", save);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("textarea"), function(t){
+    t.addEventListener("input", save);
+  });
+
+  /* ---------- 判分 ---------- */
+  function score(){
+    var total = 0, perK = {}, detail = [];
+    QS.forEach(function(q){
+      var box = document.getElementById("q"+q.n), got = 0, right = false;
+      if (q.t === "self"){
+        var n = Array.prototype.filter.call(document.querySelectorAll('input[type=checkbox][data-q="'+q.n+'"]'), function(c){ return c.checked; }).length;
+        got = Math.min(n, q.cps.length) * q.per;
+      } else {
+        var v = document.querySelector('input[name="q'+q.n+'"]:checked');
+        right = !!v && v.value === q.ans;
+        got = right ? q.pts : 0;
+      }
+      if (q.t === "self") right = got >= q.pts * 0.8;
+      total += got;
+      box.classList.remove("right","wrong"); box.classList.add("scored", right ? "right" : "wrong");
+      box.querySelectorAll("label.opt").forEach(function(l){
+        l.classList.remove("good","bad");
+        var inp = l.querySelector("input"); if (!inp) return;
+        if (q.t !== "self"){
+          if (inp.value === q.ans) l.classList.add("good");
+          else if (inp.checked) l.classList.add("bad");
+        }
+      });
+      q.k.forEach(function(k){
+        if (!perK[k]) perK[k] = {got:0, max:0, qs:[]};
+        perK[k].got += got; perK[k].max += q.pts; perK[k].qs.push(q.n);
+      });
+      detail.push({n:q.n, got:got, pts:q.pts, right:right});
+    });
+    var keys = Object.keys(perK).sort();
+    var bars = keys.map(function(k){
+      var p = perK[k], pct = Math.round(p.got/p.max*100);
+      return '<div class="kbar"><span class="lb">'+k.toUpperCase()+'（题 '+p.qs.join("、")+'）</span>'+
+        '<span class="tr"><i style="width:'+pct+'%"></i></span><span class="v">'+p.got+"/"+p.max+'</span></div>';
+    }).join("");
+    var miss = detail.filter(function(d){ return !d.right; }).map(function(d){ return "题"+d.n; }).join("、");
+    document.getElementById("result").classList.add("on");
+    document.getElementById("result").innerHTML =
+      '<div class="big">'+total+'<small> / 100 分</small></div>'+
+      '<p style="font-size:12.6px;color:var(--muted);margin:4px 0 10px">客观题与判分点自查已计入；逐题对错与解析已在题目下方展开（绿色边框 = 达标，红色 = 未达标）。本卷无排名、无评语，仅用于自检学习效果。</p>'+
+      '<h3 style="margin:6px 0 8px;font-size:14px;color:var(--accent)">知识点得分率（综合题按涉及知识点重复计入）</h3>'+ bars +
+      (miss ? '<p class="note">未达标题目：'+miss+' —— 可到《教学资源包》对应知识点与任务单复查，或在讲评版中查看解析。</p>' : '<p class="note">全部题目达标。</p>');
+    document.getElementById("result").scrollIntoView({ behavior:"smooth", block:"start" });
+    /* 成绩看板对接：判分后把本次成绩写入本机（不排名不评语，仅供学生自查与教师看知识点热力） */
+    try {
+      var SBKEY = "pillbox-exam-results-v1";
+      var arr = JSON.parse(localStorage.getItem(SBKEY) || "[]");
+      var fName = document.getElementById("fName"), fCls = document.getElementById("fCls"), fDate = document.getElementById("fDate");
+      arr.push({
+        name: (fName && fName.value) || "（未署名）", cls: (fCls && fCls.value) || "",
+        date: (fDate && fDate.value) || new Date().toLocaleDateString("zh-CN"),
+        total: total, perK: keys.map(function(k){ var p = perK[k]; return { k:k, got:p.got, max:p.max }; }),
+        at: Date.now()
+      });
+      if (arr.length > 50) arr = arr.slice(-50);
+      localStorage.setItem(SBKEY, JSON.stringify(arr));
+    } catch(e){}
+    save();
+  }
+  document.getElementById("btnScore").addEventListener("click", score);
+
+  /* ---------- 讲评版 ---------- */
+  document.getElementById("btnKey").addEventListener("click", function(){
+    document.body.classList.toggle("key-on");
+    this.classList.toggle("on", document.body.classList.contains("key-on"));
+    this.textContent = document.body.classList.contains("key-on") ? "讲评版已开（再点关闭）" : "讲评版（教师用）";
+    if (document.body.classList.contains("key-on"))
+      QS.forEach(function(q){ document.getElementById("q"+q.n).classList.add("scored"); });
+    else
+      QS.forEach(function(q){ document.getElementById("q"+q.n).classList.remove("scored"); });
+  });
+
+  /* ---------- 打印 / 重做 ---------- */
+  document.getElementById("btnPrint").addEventListener("click", function(){ window.print(); });
+  document.getElementById("btnReset").addEventListener("click", function(){
+    if (!confirm("清空本机保存的作答与姓名信息？（不影响任何交付文件）")) return;
+    try { localStorage.removeItem(KEY); } catch(e){}
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>

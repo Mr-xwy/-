@@ -1,0 +1,384 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信号可视化 · UART / I²C 位级流动</title>
+<style>
+:root{
+  --bg:#04090b; --panel:#0d151b; --panel2:#121c24; --border:#22323d;
+  --text:#e6f1f7; --muted:#89a2b1; --accent:#34d399; --green:#3ddc84; --red:#ff6b6b; --amber:#ffb648;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;overflow:hidden}
+#app{display:flex;height:calc(100vh - 44px)}
+  /* 统一导航（与其他页面同款） */
+  #topnav{position:relative;z-index:30;height:44px;display:flex;align-items:center;gap:4px;padding:0 14px;
+    background:rgba(4,10,12,.95);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+  #topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px}
+  #topnav b i{color:var(--accent);font-style:normal}
+  #topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+  #topnav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  #topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,var(--accent));font-weight:650}
+  .role-badge{margin-left:auto;font-size:11px;font-weight:600;color:#04211c;
+    background:linear-gradient(135deg,#0fa971,var(--accent));padding:3px 10px;border-radius:10px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+/* 顶部控制条 */
+#bar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+#bar .seg{display:flex;gap:6px}
+#bar .btn{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;user-select:none}
+#bar .btn.active{color:var(--text);border-color:var(--accent);background:rgba(88,166,255,.12)}
+#bar .btn.err{color:var(--red);border-color:var(--red)}
+#bar .btn.err.active{background:rgba(248,81,73,.16)}
+#bar .lbl{font-size:12px;color:var(--muted)}
+#stage{flex:1;position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:12px;background:rgba(22,27,34,.85);padding:4px 12px;border-radius:14px;pointer-events:none}
+/* 右侧讲解面板 */
+#side{width:340px;min-width:280px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column}
+#side-head{padding:14px 16px;border-bottom:1px solid var(--border)}
+#side-head h1{font-size:16px;font-weight:600}
+#side-head p{font-size:12px;color:var(--muted);margin-top:4px}
+#legend{padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px}
+#legend .row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+#desc{flex:1;overflow-y:auto;padding:14px 16px;font-size:13px}
+#desc h3{font-size:13px;color:var(--accent);margin:12px 0 6px}
+#desc h3:first-child{margin-top:0}
+#desc p{margin-bottom:8px;color:var(--text)}
+#desc .warn{color:var(--red)}
+#desc .ok{color:var(--green)}
+code{background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b id="navBrand">守时药盒 <i>S1</i></b>
+  <a href="学生端.html">3D 主成品</a>
+  <a href="隐喻机.html">内部运转</a>
+  <a href="信号可视化.html" class="on">信号可视化</a>
+  <a href="工作台.html">工作台</a>
+  <span class="role-badge">学生端</span>
+</nav>
+<div id="app">
+  <div id="main">
+    <div id="bar">
+      <span class="lbl">协议</span>
+      <div class="seg" id="protoSeg">
+        <div class="btn active" data-proto="uart">UART</div>
+        <div class="btn" data-proto="i2c">I²C</div>
+      </div>
+      <span class="lbl">注入故障</span>
+      <div class="seg" id="faultSeg">
+        <div class="btn active" data-fault="none">正常</div>
+        <div class="btn" data-fault="baud">波特率错配</div>
+        <div class="btn" data-fault="pullup">缺上拉</div>
+      </div>
+      <div class="seg">
+        <div class="btn" id="playBtn">⏸ 暂停</div>
+        <div class="btn" id="resetBtn">↻ 重置</div>
+      </div>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div class="hint">拖拽波形区可缩放时间轴 · 黄色高亮 = 当前正传输的位</div>
+    </div>
+  </div>
+  <div id="side">
+    <div id="side-head">
+      <h1 id="title">UART 串口通信</h1>
+      <p id="subtitle">位级信号实时流动 · 数据驱动</p>
+    </div>
+    <div id="legend"></div>
+    <div id="desc"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 按产品主题注入配色 / 品牌（换产品只改 PRODUCT_DATA）===== */
+(function applyProductTheme(){
+  var pd = window.PRODUCT_DATA || null;
+  var th = (pd && pd.product && pd.product.theme) || null;
+  var root = document.documentElement.style;
+  if (th) {
+    if (th.primaryOnLight) root.setProperty('--accent', th.primaryOnLight);
+    else if (th.primary) root.setProperty('--accent', th.primary);
+    if (th.secondary) root.setProperty('--amber', th.secondary);
+    if (th.bg) root.setProperty('--bg', th.bg);
+  }
+  var pname = (pd && pd.product && pd.product.name) || '';
+  var nb = document.getElementById('navBrand');
+  if (nb && pname) nb.innerHTML = pname.replace(/^(.+?)\s+(\S+)$/, '$1 <i>$2</i>');
+  if (pname) document.title = '信号可视化 · ' + pname;
+})();
+
+// ================= 数据驱动配置（换协议只改这里） =================
+const PROTOCOLS = {
+  uart: {
+    title: "UART 串口通信",
+    subtitle: "异步串行 · 起始位 + 数据位 + 停止位",
+    // 一帧：1 起始位(0) + 8 数据位 + 1 停止位(1)，值为发送的字符 'A' = 0x41
+    frame: [0, 1,0,0,0,0,0,1,0, 1],  // 起始0 + 0100 0001(LSB先) + 停止1
+    labels: ['起始','D0','D1','D2','D3','D4','D5','D6','D7','停止'],
+    wires: [ { name:'TX', color:'#5aa9ff' }, { name:'RX', color:'#3ddc84' } ],
+    desc: {
+      normal: `<h3>这是怎么工作的？</h3><p>UART 是<strong>异步</strong>串口：没有时钟线，收发双方靠<strong>约定好的波特率</strong>对齐。</p><p>一帧由 <code>1 个起始位(拉低)</code> + <code>8 个数据位(LSB 先)</code> + <code>1 个停止位(拉高)</code> 组成。当前传输的字符是 <code>'A' = 0x41 = 0100 0001</code>。</p><p>接收端在检测到起始位的下降沿后，按波特率采样每一位。</p>`,
+      baud: `<h3 class="warn">⚠ 波特率错配</h3><p class="warn">发送端 9600，接收端却按 115200 采样 → 采样点错位，<strong>数据位被误读</strong>。</p><p>看右侧波形：蓝色发送位流与绿色接收采样<strong>错开</strong>，解码结果变成乱码（红字）。这就是为什么"串口能收但全是乱码"——<strong>不是线接错，是两边波特率没对齐</strong>。</p>`,
+      pullup: `<h3 class="warn">⚠ 缺少上拉电阻</h3><p class="warn">I²C 的 SDA/SCL 是<strong>开漏(open-drain)</strong>输出，只能拉低、不能主动拉高，必须靠<strong>上拉电阻</strong>拉到高电平。</p><p>没有上拉时，总线<strong>卡死在低电平</strong>（看右侧波形冻结在 0），通信彻底中断。这是 I²C "接好了却收不到数据"的头号原因。</p>`
+    },
+    legend: [
+      { c:'#5aa9ff', t:'TX 发送（高=1 低=0）' },
+      { c:'#3ddc84', t:'RX 接收采样点' },
+      { c:'#ffb648', t:'当前位（正在线上传输）' }
+    ]
+  },
+  i2c: {
+    title: "I²C 总线通信",
+    subtitle: "同步串行 · SCL 时钟 + SDA 数据 · 开漏需上拉",
+    // 一帧：START + 地址0x48 + 读位1 + ACK + 数据0x55 + ACK + STOP
+    frame: [0, 1,0,0,1,0,0,0, 1, 1, 0,1,0,1,0,1,0, 1, 0],
+    labels: ['S','A6','A5','A4','A3','A2','A1','A0','R/W','ACK','D7','D6','D5','D4','D3','D2','D1','D0','ACK','P'],
+    wires: [ { name:'SCL', color:'#ffb648' }, { name:'SDA', color:'#5aa9ff' } ],
+    desc: {
+      normal: `<h3>这是怎么工作的？</h3><p>I²C 是<strong>同步</strong>总线：一根 <code>SCL 时钟线</code> + 一根 <code>SDA 数据线</code>，数据在 SCL 的<strong>高电平期间采样</strong>。</p><p>一帧 = <code>START</code> + <code>7 位从机地址</code> + <code>R/W 位</code> + <code>ACK 应答</code> + <code>数据字节</code> + <code>ACK</code> + <code>STOP</code>。</p><p>这里演示：主机向地址 <code>0x48</code> 写入 <code>0x55</code>。</p>`,
+      baud: `<h3 class="warn">⚠ 时钟/数据错位</h3><p class="warn">I²C 没有"波特率"概念，但若<strong>SCL 频率超出从机能承受</strong>，从机会漏采样、返回 NACK。</p><p>看右侧：SCL 时钟（黄）跑得太快，SDA 数据（蓝）<strong>没等到稳定就被采样</strong>，读取到错误值。</p>`,
+      pullup: `<h3 class="warn">⚠ 缺少上拉电阻（I²C 头号故障）</h3><p class="warn">SDA/SCL 是<strong>开漏</strong>输出，只能拉低、不能主动拉高，必须靠<strong>上拉电阻</strong>。</p><p>没有上拉时总线<strong>卡死在低电平</strong>（右侧波形冻结），通信彻底中断。这是 I²C "接好了却收不到数据"的头号原因。</p>`
+    },
+    legend: [
+      { c:'#ffb648', t:'SCL 时钟' },
+      { c:'#5aa9ff', t:'SDA 数据' },
+      { c:'#3ddc84', t:'当前位（正在线上传输）' }
+    ]
+  }
+};
+
+// ================= 状态 =================
+let proto = 'uart';
+let fault = 'none';
+let playing = true;
+let time = 0;           // 当前时间（以"位"为单位，支持小数平滑）
+let drag = null;        // 时间轴拖拽缩放状态
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let DPR = 1;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  const r = cv.getBoundingClientRect();
+  cv.width = r.width * DPR;
+  cv.height = r.height * DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+
+// ================= 渲染 =================
+function render(){
+  const W = cv.clientWidth, H = cv.clientHeight;
+  ctx.clearRect(0,0,W,H);
+
+  const cfg = PROTOCOLS[proto];
+  const frame = cfg.frame;
+  const n = frame.length;
+  const wires = cfg.wires;
+
+  // 布局：每条线占一行，纵向居中排布
+  const rowH = H / (wires.length + 0.6);
+  const topPad = rowH * 0.4;
+  const rowGap = rowH;
+
+  // 时间轴映射：位宽随缩放
+  const bitW = 54;
+  const leftPad = 90;
+  const plotW = W - leftPad - 20;
+
+  // 绘制网格背景
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0,0,W,H);
+
+  // 每条信号线
+  wires.forEach((wire, wi)=>{
+    const yBase = topPad + wi*rowGap;
+    const yHi = yBase - 16, yLo = yBase + 16;
+
+    // 线名标签
+    ctx.fillStyle = wire.color;
+    ctx.font = '600 13px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(wire.name, 16, yBase - 30);
+
+    // 位级绘制
+    for(let i=0;i<n;i++){
+      const x = leftPad + i*bitW;
+      const xNext = x + bitW;
+      const isCurrent = Math.floor(time) === i;
+
+      // 电平：frame[i] 0=低 1=高
+      let level = frame[i];
+      // 故障注入影响显示
+      if(fault==='baud' && proto==='uart' && wi===1){ /* RX 采样错位：显示为错乱 */ }
+      if(fault==='pullup' && proto==='i2c'){ level = 0; } // 卡死低电平
+      if(fault==='baud' && proto==='i2c' && wi===0){ /* SCL 过快，这里简化 */ }
+
+      const y = level===1 ? yHi : yLo;
+
+      // 信号线
+      ctx.strokeStyle = isCurrent ? '#3ddc84' : wire.color;
+      ctx.lineWidth = isCurrent ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(xNext, y);
+      ctx.stroke();
+
+      // 相邻位之间的跳变竖线
+      if(i>0){
+        const prevLevel = (fault==='pullup' && proto==='i2c') ? 0 : frame[i-1];
+        const prevY = prevLevel===1 ? yHi : yLo;
+        ctx.strokeStyle = isCurrent ? '#3ddc84' : 'rgba(139,148,158,.35)';
+        ctx.lineWidth = isCurrent ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, prevY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+
+      // 当前位：黄色高亮底 + 标签
+      if(isCurrent){
+        ctx.fillStyle = 'rgba(210,153,34,.14)';
+        ctx.fillRect(x, yHi-20, bitW, yLo-yHi+40);
+        ctx.fillStyle = '#ffb648';
+        ctx.font = '11px ui-monospace,Consolas,monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(cfg.labels[i]||'', x+bitW/2, yLo+28);
+        // 采样点脉冲
+        const pulse = (time - Math.floor(time)); // 0..1
+        ctx.fillStyle = '#ffb648';
+        ctx.beginPath();
+        ctx.arc(x + bitW*0.5, y, 4 + pulse*3, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // 传送方向箭头
+    ctx.fillStyle = 'rgba(139,148,158,.5)';
+    ctx.font = '11px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('→ 传输方向', W-16, yBase-30);
+  });
+
+  // 波特率错配：RX 错乱提示（红字覆盖在 RX 行）
+  if(fault==='baud' && proto==='uart'){
+    const yBase = topPad + 1*rowGap;
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = '600 12px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('✗ 采样错位 → 乱码', leftPad + 4, yBase - 30);
+  }
+
+  // 底部当前帧信息
+  const cur = Math.min(Math.floor(time), n-1);
+  ctx.fillStyle = '#89a2b1';
+  ctx.font = '12px ui-monospace,Consolas,monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`第 ${cur+1}/${n} 位 · ${cfg.labels[cur]||''}${frame[cur]===0?' = 0(低)':' = 1(高)'}`, 16, H-16);
+
+  // 解码结果（正常时显示解码值，故障时显示乱码）
+  const decY = H-16;
+  ctx.textAlign = 'right';
+  if(proto==='uart'){
+    if(fault==='baud'){
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('解码结果：Ã 乱码 ✗', W-16, decY);
+    } else {
+      ctx.fillStyle = '#3ddc84';
+      ctx.fillText("解码结果：'A' ✓", W-16, decY);
+    }
+  } else {
+    if(fault==='pullup'){
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('总线卡死 ✗', W-16, decY);
+    } else if(fault==='baud'){
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('从机 NACK ✗', W-16, decY);
+    } else {
+      ctx.fillStyle = '#3ddc84';
+      ctx.fillText('写入 0x48 ← 0x55 ✓', W-16, decY);
+    }
+  }
+}
+
+// ================= 动画循环 =================
+let lastTs = 0;
+function tick(ts){
+  if(!lastTs) lastTs = ts;
+  const dt = (ts - lastTs)/1000;
+  lastTs = ts;
+  if(playing){
+    time += dt * 6; // 每秒走 6 位
+    const n = PROTOCOLS[proto].frame.length;
+    if(time >= n) time = 0; // 循环
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ================= 交互 =================
+// 协议切换
+document.getElementById('protoSeg').addEventListener('click', e=>{
+  const b = e.target.closest('.btn'); if(!b) return;
+  document.querySelectorAll('#protoSeg .btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  proto = b.dataset.proto;
+  time = 0;
+  refreshUI();
+});
+// 故障切换
+document.getElementById('faultSeg').addEventListener('click', e=>{
+  const b = e.target.closest('.btn'); if(!b) return;
+  document.querySelectorAll('#faultSeg .btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  fault = b.dataset.fault;
+  time = 0;
+  refreshUI();
+});
+// 播放/暂停
+document.getElementById('playBtn').addEventListener('click', e=>{
+  playing = !playing;
+  e.target.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+});
+// 重置
+document.getElementById('resetBtn').addEventListener('click', ()=>{ time = 0; });
+
+function refreshUI(){
+  const cfg = PROTOCOLS[proto];
+  document.getElementById('title').textContent = cfg.title;
+  document.getElementById('subtitle').textContent = cfg.subtitle;
+  document.getElementById('legend').innerHTML = cfg.legend.map(l=>
+    `<div class="row"><span class="dot" style="background:${l.c}"></span><span>${l.t}</span></div>`).join('');
+  // fault 的值是 none/baud/pullup，而 desc 的键是 normal/baud/pullup，需映射
+  var descKey = (fault === 'none' || !fault) ? 'normal' : fault;
+  document.getElementById('desc').innerHTML = cfg.desc[descKey] || cfg.desc.normal || '';
+}
+
+// 时间轴拖拽（左右拖动微调当前位置）
+let dragging = false, dragStartX = 0, dragStartTime = 0;
+cv.addEventListener('mousedown', e=>{
+  dragging = true; dragStartX = e.clientX; dragStartTime = time; playing = false;
+  document.getElementById('playBtn').textContent = '▶ 播放';
+});
+window.addEventListener('mousemove', e=>{
+  if(!dragging) return;
+  const dx = e.clientX - dragStartX;
+  time = Math.max(0, dragStartTime - dx/20);
+  const n = PROTOCOLS[proto].frame.length;
+  if(time >= n) time = n-0.001;
+});
+window.addEventListener('mouseup', ()=>{ dragging = false; });
+
+// 初始化
+resize();
+refreshUI();
+</script>
+</body>
+</html>

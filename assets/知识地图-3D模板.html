@@ -1,0 +1,832 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识地图 · 3D（神经元 / 世界树）</title>
+<style>
+  :root{
+    --bg:#050810; --panel:#0a1018; --ink:#eaf4ff; --ink-2:#b9cfe2; --muted:#7e97ac; --dim:#4a6072;
+    --line:rgba(140,200,255,.12); --line-2:rgba(140,200,255,.24);
+    --accent:#7fe6ff; --accent-2:#ff9ad5; --ok:#9cf2c4; --warm:#ffd08a;
+    --mono:"Cascadia Code",Consolas,monospace;
+    --sans:"Aptos","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  body[data-style="sao"]{
+    --bg:#03060c; --panel:#05101a; --ink:#e8f7ff; --ink-2:#c2e4f6; --muted:#8fc0d6; --dim:#4b7a92;
+    --line:rgba(79,216,255,.16); --line-2:rgba(79,216,255,.32);
+    --accent:#4fd8ff; --accent-2:#9fe8ff; --ok:#7fe3c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  #topnav{position:relative;z-index:40;height:44px;display:flex;align-items:center;gap:4px;padding:0 14px;
+    background:rgba(4,10,12,.95);border-bottom:1px solid #22323d;backdrop-filter:blur(10px)}
+  #topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px;color:#e6f1f7}
+  #topnav b i{color:#34d399;font-style:normal}
+  #topnav a{color:#89a2b1;text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+  #topnav a:hover{color:#e6f1f7;background:rgba(255,255,255,.06)}
+  #topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,#34d399);font-weight:650}
+  .role-badge{margin-left:auto;font-size:11px;font-weight:600;color:#04211c;
+    background:linear-gradient(135deg,#0fa971,#34d399);padding:3px 10px;border-radius:10px}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+  #app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:calc(100vh - 44px)}
+
+  #stage{position:relative;min-width:0;overflow:hidden}
+  #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  #tools{position:absolute;top:22px;left:24px;z-index:10;display:flex;gap:4px;padding:4px;
+    border:1px solid var(--line);border-radius:3px;background:rgba(5,10,18,.6);backdrop-filter:blur(12px)}
+  #styles{position:absolute;top:22px;right:24px;z-index:10;display:flex;gap:4px;padding:4px;
+    border:1px solid var(--line);border-radius:3px;background:rgba(5,10,18,.6);backdrop-filter:blur(12px)}
+  .tab{padding:6px 13px;border:0;border-radius:2px;background:transparent;color:var(--muted);
+    font-size:11.5px;cursor:pointer;transition:.2s}
+  .tab:hover{color:var(--ink-2)}
+  .tab.on{background:var(--accent);color:#04121a;font-weight:600}
+
+  #hint{position:absolute;left:24px;bottom:22px;z-index:10;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.14em;color:var(--dim)}
+
+  #cover{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(26px,4vw,60px);background:linear-gradient(90deg,rgba(4,7,14,.95),rgba(4,7,14,.6) 52%,transparent);
+    transition:opacity .6s ease,visibility .6s}
+  #cover.gone{opacity:0;visibility:hidden;pointer-events:none}
+  .kick{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
+  #cover h1{margin-top:15px;font-size:clamp(30px,3.6vw,48px);line-height:1.16;letter-spacing:-.03em;font-weight:640}
+  #cover h1 em{font-style:normal;color:var(--accent)}
+  #cover p{margin-top:14px;max-width:430px;font-size:13px;line-height:1.9;color:var(--ink-2)}
+  .picks{display:flex;gap:12px;margin-top:26px}
+  .pick{width:190px;padding:16px;border:1px solid var(--line-2);border-radius:4px;text-align:left;
+    background:rgba(255,255,255,.02);cursor:pointer;transition:.3s}
+  .pick:hover{transform:translateY(-2px);border-color:var(--accent);background:rgba(127,230,255,.07)}
+  .pick b{display:block;font-size:14px}
+  .pick span{display:block;margin-top:6px;font-size:11px;line-height:1.7;color:var(--muted)}
+
+  #side{border-left:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg));
+    display:flex;flex-direction:column;min-width:0}
+  #side header{padding:20px}
+  #side h2{margin-top:8px;font-size:15.5px}
+  #side header p{margin-top:6px;font-size:11.5px;line-height:1.8;color:var(--muted)}
+  .ring{display:flex;align-items:center;gap:13px;margin-top:14px}
+  .ring svg{width:48px;height:48px}
+  .ring b{font-family:var(--mono);font-size:19px;color:var(--accent)}
+  .ring span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+  #detail{flex:1;overflow-y:auto;padding:16px 20px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--dim);margin-bottom:4px}
+  .field p{font-size:12px;line-height:1.8;color:var(--ink-2)}
+  .chip{display:inline-block;margin:0 6px 5px 0;padding:2px 8px;border:1px solid var(--line);
+    border-radius:2px;font-size:10px;color:var(--muted)}
+  .btn{margin-top:4px;padding:7px 14px;border:1px solid rgba(127,230,255,.4);border-radius:2px;
+    background:rgba(127,230,255,.08);color:var(--accent);font-size:11.5px;cursor:pointer}
+  #side footer{padding:12px 20px;border-top:1px solid var(--line);font-size:10px;color:var(--dim)}
+  @media(max-width:960px){#app{grid-template-columns:1fr}#side{display:none}}
+</style>
+</head>
+<body data-world="neuron" data-style="anime">
+
+<nav id="topnav" aria-label="作品页面导航">
+  <b id="navBrand">守时药盒 <i>S1</i></b>
+  <a href="学生端.html">3D 主成品</a>
+  <a href="工作台.html">工作台</a>
+  <a href="隐喻机.html">内部运转</a>
+  <a href="知识地图.html" class="on">知识地图</a>
+  <a href="信号可视化.html">信号可视化</a>
+  <a href="作业卷.html">作业卷</a>
+  <span class="role-badge">学生端</span>
+</nav>
+
+<div id="app">
+  <main id="stage">
+    <canvas id="c"></canvas>
+
+    <div id="cover">
+      <div class="kick">KNOWLEDGE MAP / 3D</div>
+      <h1>知识不是清单<br><em>是一张会亮起来的网</em></h1>
+      <p>同一套知识，两种立体看法：神经元的信号沿着轴突跑，世界之树从根部长到树冠。</p>
+      <div class="picks" id="picks">
+        <button class="pick" data-world="neuron"><b>神经元</b><span>深空里的神经网络，信号在突触之间传递。</span></button>
+        <button class="pick" data-world="tree"><b>世界之树</b><span>3D 生长的树，枝叶逐层展开，光斑穿过树冠。</span></button>
+      </div>
+    </div>
+
+    <div id="tools">
+      <button class="tab on" data-world="neuron">神经元</button>
+      <button class="tab" data-world="tree">世界之树</button>
+    </div>
+    <div id="styles">
+      <button class="tab on" data-style="anime">日漫</button>
+      <button class="tab" data-style="sao">SAO</button>
+    </div>
+    <div id="hint">拖拽旋转 · 滚轮缩放 · 点节点看详情</div>
+  </main>
+
+  <aside id="side">
+    <header>
+      <div class="kick">PROGRESS</div>
+      <h2 id="title">智能眼镜 · 学习进度</h2>
+      <p id="sub">信号从哪来、到哪里去，一眼看清。</p>
+      <div class="ring">
+        <svg viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/>
+          <circle id="arc" cx="26" cy="26" r="22" fill="none" stroke="var(--accent)" stroke-width="3"
+                  stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="138"
+                  transform="rotate(-90 26 26)"/>
+        </svg>
+        <div><b id="pct">0%</b><span id="pctSub">已掌握 0/0</span></div>
+      </div>
+    </header>
+    <div id="detail"><div style="font-size:12px;line-height:1.9;color:var(--dim)">点一下图里的节点。</div></div>
+    <footer id="foot">拖拽旋转 · 滚轮缩放 · 状态记在本地</footer>
+  </aside>
+</div>
+
+<script>/*__THREE__*/</script>
+<script>/*__CARE__*/</script>
+<script>
+window.__boot = function () {
+'use strict';
+try {
+const THREE = window.THREE;
+
+/* ============================================================
+   数据
+   ============================================================ */
+const NODES = [
+  { id:'K1', name:'GPIO 与电平', deps:[], state:'done', tag:'硬件',
+    desc:'把引脚拉高拉低，点亮 LED、读按键。', where:'镜腿按键 → GPIO 输入' },
+  { id:'K2', name:'I²C 总线', deps:['K1'], state:'done', tag:'通信',
+    desc:'两根线挂多个器件，靠 7 位地址点名。', where:'光照 + 陀螺仪共线' },
+  { id:'K3', name:'ADC 与分压', deps:['K1'], state:'done', tag:'感知',
+    desc:'把连续电压变成数字量。', where:'光敏电阻 → 亮度读数' },
+  { id:'K4', name:'定时与状态机', deps:['K1'], state:'curr', tag:'控制',
+    desc:'用 millis() 代替 delay，主循环不阻塞。', where:'亮屏→熄屏→深睡' },
+  { id:'K5', name:'PWM 与调光', deps:['K4'], state:'lock', tag:'控制',
+    desc:'用占空比控制平均亮度。', where:'OLED 亮度 + 背光' },
+  { id:'K6', name:'UART 帧协议', deps:['K4'], state:'lock', tag:'通信',
+    desc:'帧头 + 长度 + 载荷 + 校验。', where:'眼镜 ↔ 网关' },
+  { id:'K7', name:'低功耗设计', deps:['K4','K5'], state:'lock', tag:'系统',
+    desc:'按时间占比算平均电流。', where:'500mAh 撑一天' },
+  { id:'K8', name:'OLED 显存', deps:['K2'], state:'lock', tag:'显示',
+    desc:'clear → draw → display。', where:'五页信息切换' }
+];
+const byId = new Map(NODES.map(n => [n.id, n]));
+const depth = {};
+NODES.forEach(n => (function d(x) {
+  if (depth[x] !== undefined) return depth[x];
+  const ps = (byId.get(x).deps || []);
+  depth[x] = ps.length ? Math.max(...ps.map(p => d(p) + 1)) : 0;
+})(n.id));
+const MAXD = Math.max(...Object.values(depth));
+
+/* ============================================================
+   基础
+   ============================================================ */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(46, 1, 0.05, 400);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.28;
+controls.minDistance = 3;
+controls.maxDistance = 42;
+
+const hemi = new THREE.HemisphereLight(0x9fd8ff, 0x101828, 0.55);
+const key  = new THREE.DirectionalLight(0xcfe9ff, 1.6);
+const rim  = new THREE.DirectionalLight(0xff9ad5, 1.1);
+const warm = new THREE.PointLight(0xffd9a0, 8, 40, 2);
+key.position.set(6, 9, 7); rim.position.set(-7, 3, -6); warm.position.set(0, 2, 5);
+scene.add(hemi, key, rim, warm);
+
+/* 辉光贴图：所有“发光”都靠这张加色 sprite 假装 bloom */
+function glowTex(inner) {
+  const s = 128, cv = document.createElement('canvas');
+  cv.width = cv.height = s;
+  const g = cv.getContext('2d').createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+  g.addColorStop(0, 'rgba(255,255,255,' + (inner || 1) + ')');
+  g.addColorStop(0.25, 'rgba(255,255,255,.55)');
+  g.addColorStop(0.55, 'rgba(255,255,255,.16)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  const ctx2 = cv.getContext('2d');
+  ctx2.fillStyle = g; ctx2.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const GLOW = glowTex(0.9);
+
+function glowSprite(color, size, opacity) {
+  const m = new THREE.SpriteMaterial({
+    map: GLOW, color: color, transparent: true, opacity: opacity === undefined ? 0.85 : opacity,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, toneMapped: false
+  });
+  const s = new THREE.Sprite(m);
+  s.scale.set(size, size, 1);
+  return s;
+}
+
+/* 3D 文字标签：canvas 贴图 + Sprite，永远朝向相机，不会被几何挡住 */
+function makeLabel(text, color) {
+  const pad = 16, fs = 46;
+  const cv = document.createElement('canvas');
+  const ctx2 = cv.getContext('2d');
+  ctx2.font = '600 ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  const w = Math.ceil(ctx2.measureText(text).width) + pad * 2;
+  cv.width = w; cv.height = fs + pad * 2;
+  const c = cv.getContext('2d');
+  c.font = '600 ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.textBaseline = 'middle';
+  // 圆角底衬
+  const r = 14;
+  c.beginPath();
+  c.moveTo(r, 0); c.lineTo(cv.width - r, 0); c.quadraticCurveTo(cv.width, 0, cv.width, r);
+  c.lineTo(cv.width, cv.height - r); c.quadraticCurveTo(cv.width, cv.height, cv.width - r, cv.height);
+  c.lineTo(r, cv.height); c.quadraticCurveTo(0, cv.height, 0, cv.height - r);
+  c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0);
+  c.closePath();
+  c.fillStyle = 'rgba(6,12,20,.78)';
+  c.fill();
+  c.strokeStyle = 'rgba(140,210,255,.35)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = color || '#eaf4ff';
+  c.fillText(text, pad, cv.height / 2 + 2);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false
+  }));
+  const k = 0.0062;
+  sp.scale.set(cv.width * k, cv.height * k, 1);
+  return sp;
+}
+
+/* ============================================================
+   调色板
+   ============================================================ */
+function palette() {
+  if (document.body.dataset.style === 'sao') {
+    return {
+      bg: 0x03060c, fog: 0x03060c,
+      somaDone: 0x4fd8ff, somaCurr: 0x7fe3c8, somaLock: 0x2a4a5c,
+      axon: 0x2fb8e0, pulse: 0xd8f8ff, dendrite: 0x1e5c74,
+      trunk: 0x12303f, leaf: 0x2fb8e0, leaf2: 0x9fe8ff, dust: 0x9fe8ff
+    };
+  }
+  if (document.body.dataset.world === 'tree') {
+    return {   // 吉卜力：绿金
+      bg: 0x0d1a12, fog: 0x14261a,
+      somaDone: 0xbff08a, somaCurr: 0xffe08a, somaLock: 0x5a6b4a,
+      axon: 0x7fa85c, pulse: 0xfff3c4, dendrite: 0x4a6b3a,
+      trunk: 0x6b4a2f, leaf: 0x9fd36a, leaf2: 0xe4f7b0, dust: 0xfff0b8
+    };
+  }
+  return {     // 日漫舰：青紫
+    bg: 0x050810, fog: 0x081426,
+    somaDone: 0x7fe6ff, somaCurr: 0xff9ad5, somaLock: 0x3a4a63,
+    axon: 0x4a8fd0, pulse: 0xf2fbff, dendrite: 0x2a4a78,
+    trunk: 0x2a3550, leaf: 0x7fe6ff, leaf2: 0xff9ad5, dust: 0xbfe4ff
+  };
+}
+
+/* ============================================================
+   世界 1：神经元（3D）
+   ============================================================ */
+let neuronGroup = null, treeGroup = null;
+const pulses = [];
+
+function nodePos(n) {
+  const d = depth[n.id];
+  const idx = NODES.filter(x => depth[x.id] === d).indexOf(n);
+  const total = NODES.filter(x => depth[x.id] === d).length;
+  const ang = (idx / Math.max(1, total)) * Math.PI * 2 + d * 0.6;
+  const ring = 2.2 + d * 1.55;
+  return new THREE.Vector3(
+    Math.cos(ang) * ring * 0.85,
+    (idx - (total - 1) / 2) * 0.95 + (d % 2 ? 0.3 : -0.25),
+    Math.sin(ang) * ring * 0.7 - d * 0.4
+  );
+}
+
+function buildNeuron() {
+  const P = palette();
+  const g = new THREE.Group();
+  const pos = new Map();
+
+  NODES.forEach(function (n) {
+    const p = nodePos(n);
+    pos.set(n.id, p);
+    const done = n.state === 'done';
+    const col = done ? P.somaDone : (n.state === 'curr' ? P.somaCurr : P.somaLock);
+
+    // 胞体：核心球 + 外发光
+    const core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(done ? 0.34 : 0.28, 2),
+      new THREE.MeshStandardMaterial({
+        color: col, emissive: col, emissiveIntensity: done ? 1.15 : 0.55,
+        roughness: 0.35, metalness: 0.1
+      })
+    );
+    core.position.copy(p);
+    core.userData.nodeId = n.id;
+    g.add(core);
+
+    const halo = glowSprite(col, done ? 3.2 : 2.2, done ? 0.9 : 0.55);
+    halo.position.copy(p);
+    g.add(halo);
+
+    // 名称标签：悬在胞体上方
+    const label = makeLabel(n.name, done ? '#eaf4ff' : (n.state === 'curr' ? '#ffe3f4' : '#9fb2c6'));
+    label.position.copy(p).add(new THREE.Vector3(0, 0.72, 0));
+    g.add(label);
+
+    // 树突：从胞体向外的弯曲细管
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + n.id.charCodeAt(1) * 0.3;
+      const len = 0.55 + (i % 3) * 0.18;
+      const dir = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.8 + 0.25, Math.sin(a * 0.7) * 0.7).normalize();
+      const end = p.clone().add(dir.multiplyScalar(len));
+      const mid = p.clone().lerp(end, 0.5).add(new THREE.Vector3(0, 0.12, 0));
+      const curve = new THREE.QuadraticBezierCurve3(p.clone(), mid, end);
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 8, 0.014, 5, false),
+        new THREE.MeshStandardMaterial({
+          color: P.dendrite, emissive: P.dendrite, emissiveIntensity: 0.4, roughness: 0.6
+        })
+      );
+      tube.userData.nodeId = n.id;
+      g.add(tube);
+      const tip = glowSprite(col, 0.28, 0.5);
+      tip.position.copy(end);
+      g.add(tip);
+    }
+  });
+
+  // 轴突：上游 → 下游，带脉冲
+  NODES.forEach(function (n) {
+    (n.deps || []).forEach(function (dep) {
+      const a = pos.get(dep), b = pos.get(n.id);
+      if (!a || !b) return;
+      const mid = a.clone().lerp(b, 0.5);
+      mid.y += 0.9; mid.z += 0.5;
+      const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
+
+      const axon = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 40, 0.022, 6, false),
+        new THREE.MeshStandardMaterial({
+          color: P.axon, emissive: P.axon, emissiveIntensity: 0.55,
+          transparent: true, opacity: 0.85, roughness: 0.4
+        })
+      );
+      g.add(axon);
+
+      for (let k = 0; k < 2; k++) {
+        const dot = glowSprite(P.pulse, 0.55, 0.95);
+        g.add(dot);
+        pulses.push({ sprite: dot, curve: curve, t: k * 0.5 + Math.random() * 0.3, speed: 0.14 + Math.random() * 0.1 });
+      }
+    });
+  });
+
+  // 星尘
+  const dustGeo = new THREE.BufferGeometry();
+  const cnt = 600, arr = new Float32Array(cnt * 3);
+  for (let i = 0; i < cnt; i++) {
+    const r = 7 + Math.random() * 14;
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    arr[i*3] = r * Math.sin(ph) * Math.cos(th);
+    arr[i*3+1] = r * Math.cos(ph) * 0.7;
+    arr[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  g.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    color: P.dust, size: 0.07, transparent: true, opacity: 0.65,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  })));
+
+  // 地面光环（暗示"这是一个系统"）
+  const disc = new THREE.Mesh(
+    new THREE.RingGeometry(4.6, 4.72, 96),
+    new THREE.MeshBasicMaterial({ color: P.axon, transparent: true, opacity: 0.28,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = -2.8;
+  g.add(disc);
+
+  return { group: g, pos: pos };
+}
+
+/* ============================================================
+   世界 2：3D 世界之树
+   ============================================================ */
+function buildTree() {
+  const P = palette();
+  const g = new THREE.Group();
+  const rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(42);
+  const leaves = [];
+  const labelPairs = [];
+
+  const trunkMat = new THREE.MeshStandardMaterial({ color: P.trunk, roughness: 0.95, metalness: 0 });
+  const leafMat = new THREE.MeshStandardMaterial({
+    color: P.leaf, emissive: P.leaf, emissiveIntensity: 0.28, roughness: 0.7,
+    side: THREE.DoubleSide
+  });
+
+  // 主干：沿曲线的分段圆锥（做出收分）
+  const trunkPts = [
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0.25, 1.6, 0.1),
+    new THREE.Vector3(-0.2, 3.2, -0.15),
+    new THREE.Vector3(0.15, 4.8, 0.1),
+    new THREE.Vector3(0, 6.1, 0)
+  ];
+  const trunkCurve = new THREE.CatmullRomCurve3(trunkPts);
+
+  function branch(curve, r0, r1, segs, mat, origin) {
+    // 几何相对「枝的基部」构建，组本身摆到基部——
+    // 这样后面用 scale 做生长时，枝是从自己根部往外长，而不是往世界原点缩。
+    const o = origin || new THREE.Vector3();
+    const grp = new THREE.Group();
+    grp.position.copy(o);
+    let prev = curve.getPoint(0).clone().sub(o);
+    for (let i = 1; i <= segs; i++) {
+      const t = i / segs;
+      const pt = curve.getPoint(t).clone().sub(o);
+      const r = r0 + (r1 - r0) * t;
+      const len = pt.distanceTo(prev);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.94, r, len, 8, 1, true), mat);
+      cyl.position.copy(prev).lerp(pt, 0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pt.clone().sub(prev).normalize());
+      grp.add(cyl);
+      prev = pt;
+    }
+    return grp;
+  }
+
+  const trunk = branch(trunkCurve, 0.34, 0.12, 10, trunkMat);
+  g.add(trunk);
+
+  // 分枝：三层递归，末端挂叶
+  function grow(from, dir, len, radius, level, delay) {
+    const end = from.clone().add(dir.clone().multiplyScalar(len));
+    const mid = from.clone().lerp(end, 0.5).add(new THREE.Vector3((rnd()-.5)*0.5, rnd()*0.3, (rnd()-.5)*0.5));
+    const curve = new THREE.QuadraticBezierCurve3(from.clone(), mid, end);
+    const b = branch(curve, Math.max(0.02, radius), Math.max(0.012, radius * 0.45), 5, trunkMat, from);
+    // 枝干不做缩放生长：整体成型更稳，生长感交给叶簇与光点
+    g.add(b);
+
+    if (level <= 0) {
+      // 叶簇：几片叶面 + 一团辉光
+      const cluster = new THREE.Group();
+      cluster.position.copy(end);
+      const n = 10 + Math.floor(rnd() * 6);
+      for (let i = 0; i < n; i++) {
+        const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 0), leafMat);
+        leaf.position.set((rnd()-.5)*0.95, (rnd()-.5)*0.85, (rnd()-.5)*0.95);
+        leaf.rotation.set(rnd()*Math.PI, rnd()*Math.PI, rnd()*Math.PI);
+        cluster.add(leaf);
+      }
+      cluster.add(glowSprite(P.leaf2, 1.1, 0.42));
+
+      // 叶团：直接挂到树上（与枝干同级），保证一定能渲染出来
+      for (let b = 0; b < 3; b++) {
+        const blob = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.42 + rnd() * 0.26, 1),
+          new THREE.MeshStandardMaterial({
+            color: b === 0 ? P.leaf : (b === 1 ? P.leaf2 : P.leaf),
+            emissive: P.leaf, emissiveIntensity: 0.35,
+            roughness: 0.8, metalness: 0, flatShading: true
+          })
+        );
+        blob.position.copy(end).add(new THREE.Vector3(
+          (rnd() - 0.5) * 1.1, (rnd() - 0.5) * 0.9 + 0.15, (rnd() - 0.5) * 1.1
+        ));
+        g.add(blob);
+      }
+      cluster.userData.delay = delay;
+      cluster.userData.sway = rnd() * 6.28;
+      leaves.push(cluster);
+      g.add(cluster);
+
+      const node = NODES[leaves.length - 1];
+      if (node) {
+        const soma = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.15, 1),
+          new THREE.MeshStandardMaterial({ color: P.somaDone, emissive: P.somaDone, emissiveIntensity: 1 })
+        );
+        soma.position.set(0, 0.16, 0);
+        soma.userData.nodeId = node.id;
+        cluster.add(soma);
+
+        const lb = makeLabel(node.name, '#dff6c8');
+        // 8 个节点均匀挂在树冠外圈的环上：一定不重叠，且始终朝向外面
+        const k = labelPairs.length;
+        const ang = (k / 8) * Math.PI * 2 - Math.PI / 2;
+        lb.position.set(Math.cos(ang) * 3.9, 7.6 + (k % 2) * 0.85, Math.sin(ang) * 3.9);
+        g.add(lb);
+        labelPairs.push({ label: lb, host: cluster });
+      }
+      return;
+    }
+
+    const kids = level > 1 ? 3 : 2;
+    for (let i = 0; i < kids; i++) {
+      const d = dir.clone()
+        .add(new THREE.Vector3((rnd()-.5)*1.1, 0.35 + rnd()*0.4, (rnd()-.5)*1.1))
+        .normalize();
+      grow(end, d, len * (0.72 + rnd()*0.16), radius * 0.58, level - 1, delay + 0.1);
+    }
+  }
+
+  // 从主干不同高度出枝
+  for (let i = 0; i < 7; i++) {
+    const t = 0.46 + i * 0.075;
+    const base = trunkCurve.getPoint(t);
+    const a = (i / 7) * Math.PI * 2 + 0.4;
+    const dir = new THREE.Vector3(Math.cos(a), 0.62 + rnd() * 0.3, Math.sin(a)).normalize();
+    grow(base, dir, 2.5 + rnd() * 0.9, 0.15, 2, 0.08 + i * 0.05);
+  }
+
+  // 树冠顶部收口
+  grow(trunkCurve.getPoint(1), new THREE.Vector3(0, 1, 0), 2.0, 0.12, 2, 0.2);
+
+  // 地面：草色圆盘 + 光晕
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(16, 64),
+    new THREE.MeshStandardMaterial({ color: 0x2c4a26, roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  g.add(ground);
+
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(2.4, 2.55, 72),
+    new THREE.MeshBasicMaterial({ color: P.leaf2, transparent: true, opacity: 0.3,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = 0.01;
+  g.add(halo);
+
+  // 飘落光点
+  const moteGeo = new THREE.BufferGeometry();
+  const N = 180, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pos[i*3] = (Math.random()-.5) * 12;
+    pos[i*3+1] = Math.random() * 9;
+    pos[i*3+2] = (Math.random()-.5) * 12;
+  }
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+    color: P.dust, size: 0.11, transparent: true, opacity: 0.75,
+    blending: THREE.AdditiveBlending, depthWrite: false, map: GLOW
+  }));
+  g.add(motes);
+
+  return { group: g, leaves: leaves, motes: motes, labels: labelPairs };
+}
+
+/* ============================================================
+   切换世界 / 风格
+   ============================================================ */
+let world = 'neuron', built = null, treeData = null;
+
+function clearWorld() {
+  pulses.length = 0;
+  if (neuronGroup) { scene.remove(neuronGroup); disposeTree(neuronGroup); neuronGroup = null; }
+  if (treeGroup) { scene.remove(treeGroup); disposeTree(treeGroup); treeGroup = null; }
+}
+function disposeTree(obj) {
+  obj.traverse(function (o) {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      const m = Array.isArray(o.material) ? o.material : [o.material];
+      m.forEach(function (mm) { if (mm.map && mm.map !== GLOW) mm.map.dispose(); mm.dispose(); });
+    }
+  });
+}
+
+function applyAtmosphere() {
+  const P = palette();
+  scene.background = new THREE.Color(P.bg);
+  scene.fog = new THREE.Fog(P.fog, world === 'tree' ? 12 : 12, world === 'tree' ? 34 : 40);
+  if (document.body.dataset.style === 'sao') {
+    hemi.color.set(0x0e2a3a); hemi.intensity = 0.6;
+    key.color.set(0xbfe9ff); key.intensity = 1.4;
+    rim.color.set(0x4fd8ff); rim.intensity = 1.9;
+    warm.color.set(0x2fb8e0); warm.intensity = 6;
+  } else if (world === 'tree') {
+    hemi.color.set(0xbfe6c8); hemi.groundColor.set(0x1a2a18); hemi.intensity = 0.9;
+    key.color.set(0xfff2c4); key.intensity = 2.2;
+    rim.color.set(0xa8e07a); rim.intensity = 1.0;
+    warm.color.set(0xffd98a); warm.intensity = 10;
+  } else {
+    hemi.color.set(0x9fd8ff); hemi.groundColor.set(0x0a1020); hemi.intensity = 0.6;
+    key.color.set(0xcfe9ff); key.intensity = 1.7;
+    rim.color.set(0xff9ad5); rim.intensity = 1.2;
+    warm.color.set(0x7fe6ff); warm.intensity = 7;
+  }
+}
+
+function buildWorld(kind) {
+  clearWorld();
+  world = kind;
+  document.body.dataset.world = kind;
+  applyAtmosphere();
+
+  if (kind === 'neuron') {
+    const r = buildNeuron();
+    neuronGroup = r.group;
+    scene.add(neuronGroup);
+    built = r.pos;
+    controls.target.set(0, 0, -1);
+    camera.position.set(7.5, 4.2, 8.5);
+    controls.minDistance = 4; controls.maxDistance = 34;
+  } else {
+    treeData = buildTree();
+    treeGroup = treeData.group;
+    scene.add(treeGroup);
+    built = null;
+    controls.target.set(0, 5.6, 0);
+    camera.position.set(14, 9.5, 19);
+    controls.minDistance = 7; controls.maxDistance = 36;
+    growT = 0;
+  }
+  controls.update();
+  document.getElementById('title').textContent = kind === 'tree' ? '智能眼镜 · 生长路径' : '智能眼镜 · 学习进度';
+  document.getElementById('sub').textContent = kind === 'tree'
+    ? '从根部往上长：基础在下，应用在上。'
+    : '信号从哪来、到哪里去，一眼看清。';
+}
+
+/* ============================================================
+   动画
+   ============================================================ */
+const clock = new THREE.Clock();
+let growT = 0;
+
+function animate() {
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
+
+  if (world === 'neuron' && neuronGroup) {
+    pulses.forEach(function (p) {
+      p.t += dt * p.speed;
+      if (p.t > 1) p.t -= 1;
+      const v = p.curve.getPointAt(p.t);
+      p.sprite.position.copy(v);
+      p.sprite.material.opacity = 0.35 + Math.sin(p.t * Math.PI) * 0.6;
+      const s = 0.45 + Math.sin(p.t * Math.PI) * 0.35;
+      p.sprite.scale.set(s, s, 1);
+    });
+  }
+
+  if (world === 'tree' && treeGroup) {
+    growT = Math.min(1, growT + dt * 0.22);
+    treeGroup.children.forEach(function (c) {
+      const d = c.userData.delay;
+      if (d === undefined) return;
+      const k = Math.max(0, Math.min(1, (growT - d) / 0.55));
+      c.scale.setScalar(0.001 + k * 0.999);
+      c.visible = k > 0.01;
+    });
+    if (treeData && treeData.leaves) {
+      treeData.leaves.forEach(function (lf) {
+        lf.rotation.z = Math.sin(t * 0.9 + lf.userData.sway) * 0.06;
+        lf.rotation.x = Math.cos(t * 0.7 + lf.userData.sway) * 0.05;
+      });
+    }
+    if (treeData && treeData.motes) {
+      const arr = treeData.motes.geometry.attributes.position.array;
+      for (let i = 1; i < arr.length; i += 3) {
+        arr[i] -= dt * 0.35;
+        if (arr[i] < 0) arr[i] = 9;
+      }
+      treeData.motes.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function pickNode(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(scene.children, true);
+  for (let i = 0; i < hits.length; i++) {
+    let o = hits[i].object;
+    while (o && !(o.userData && o.userData.nodeId)) o = o.parent;
+    if (o && o.userData.nodeId) return o.userData.nodeId;
+  }
+  return null;
+}
+canvas.addEventListener('click', function (e) {
+  const id = pickNode(e);
+  if (id) select(id);
+});
+
+function ancestors(id, acc) {
+  acc = acc || new Set();
+  (byId.get(id).deps || []).forEach(function (d) {
+    if (byId.has(d) && !acc.has(d)) { acc.add(d); ancestors(d, acc); }
+  });
+  return acc;
+}
+
+function select(id) {
+  const n = byId.get(id); if (!n) return;
+  const up = [...ancestors(id)].map(x => byId.get(x).name);
+  const next = NODES.filter(x => (x.deps || []).includes(id)).map(x => x.name);
+  document.getElementById('detail').innerHTML = `
+    <div class="field"><label>KNOWLEDGE / ${n.id}</label>
+      <h2 style="font-size:16px;margin:2px 0 7px">${n.name}</h2>
+      <div class="chip">${n.tag}</div><div class="chip">${n.state === 'done' ? '已掌握' : (n.state === 'curr' ? '正在学' : '未解锁')}</div></div>
+    <div class="field"><label>是什么</label><p>${n.desc}</p></div>
+    <div class="field"><label>前置</label><p>${up.length ? up.join(' → ') : '无（起点）'}</p></div>
+    <div class="field"><label>学完解锁</label><p>${next.length ? next.join('、') : '终点节点'}</p></div>
+    <div class="field"><label>在作品里</label><p>${n.where}</p></div>`;
+  refresh();
+}
+
+function refresh() {
+  const done = NODES.filter(n => n.state === 'done').length;
+  const pct = Math.round(done / NODES.length * 100);
+  document.getElementById('arc').setAttribute('stroke-dashoffset', String(138 - 138 * pct / 100));
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('pctSub').textContent = `已掌握 ${done}/${NODES.length}`;
+}
+
+/* ============================================================
+   开关
+   ============================================================ */
+document.querySelectorAll('[data-world]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('[data-world]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.getElementById('cover').classList.add('gone');
+    buildWorld(b.dataset.world);
+    select('K4');
+  });
+});
+document.querySelectorAll('[data-style]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('[data-style]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.body.dataset.style = b.dataset.style;
+    buildWorld(world);
+    select('K4');
+  });
+});
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+/* ============================================================
+   启动
+   ============================================================ */
+resize();
+/* 布局可能在本脚本执行时尚未定尺寸，用 rAF 再校正两次，避免 canvas 停在 300×150 */
+requestAnimationFrame(function () { resize(); requestAnimationFrame(resize); });
+refresh();
+select('K4');
+buildWorld('neuron');
+if (window.Care) {
+  Care.init({ mode: 'student' });
+  setTimeout(function () { Care.notify('greet', true); }, 1400);
+}
+animate();
+window.__dbg = { scene: scene, get tree() { return treeGroup; }, get neuron() { return neuronGroup; } };
+  document.documentElement.setAttribute('data-ready', '1');
+} catch (err) {
+  window.__bootError = (err && err.message) || String(err);
+  console.error('[知识地图] 初始化失败：', err);
+  var st = document.getElementById('stage');
+  if (st) st.insertAdjacentHTML('beforeend',
+    '<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ff9a9a;font-size:13px;text-align:center">' +
+    '场景初始化失败：<br>' + window.__bootError + '</div>');
+}
+};
+</script>
+<script type="module">/*__ENGINE__*/</script>
+</body>
+</html>

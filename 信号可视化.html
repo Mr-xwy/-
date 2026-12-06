@@ -1,0 +1,687 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信号可视化 · UART / I²C 位级流动</title>
+<style>
+:root{
+  --bg:#04090b; --panel:#0d151b; --panel2:#121c24; --border:#22323d;
+  --text:#e6f1f7; --muted:#89a2b1; --accent:#34d399; --green:#3ddc84; --red:#ff6b6b; --amber:#ffb648;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;overflow:hidden}
+#app{display:flex;height:calc(100vh - 44px)}
+  /* 统一导航（与其他页面同款） */
+  #topnav{position:relative;z-index:30;height:44px;display:flex;align-items:center;gap:4px;padding:0 14px;
+    background:rgba(4,10,12,.95);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+  #topnav b{font-size:13.5px;margin-right:10px;letter-spacing:.4px}
+  #topnav b i{color:var(--accent);font-style:normal}
+  #topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px;transition:.15s}
+  #topnav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  #topnav a.on{color:#04211c;background:linear-gradient(135deg,#0fa971,var(--accent));font-weight:650}
+  .role-badge{margin-left:auto;font-size:11px;font-weight:600;color:#04211c;
+    background:linear-gradient(135deg,#0fa971,var(--accent));padding:3px 10px;border-radius:10px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+/* 顶部控制条 */
+#bar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+#bar .seg{display:flex;gap:6px}
+#bar .btn{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;user-select:none}
+#bar .btn.active{color:var(--text);border-color:var(--accent);background:rgba(88,166,255,.12)}
+#bar .btn.err{color:var(--red);border-color:var(--red)}
+#bar .btn.err.active{background:rgba(248,81,73,.16)}
+#bar .lbl{font-size:12px;color:var(--muted)}
+#stage{flex:1;position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:12px;background:rgba(22,27,34,.85);padding:4px 12px;border-radius:14px;pointer-events:none}
+/* 右侧讲解面板 */
+#side{width:340px;min-width:280px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column}
+#side-head{padding:14px 16px;border-bottom:1px solid var(--border)}
+#side-head h1{font-size:16px;font-weight:600}
+#side-head p{font-size:12px;color:var(--muted);margin-top:4px}
+#legend{padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px}
+#legend .row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+#desc{flex:1;overflow-y:auto;padding:14px 16px;font-size:13px}
+#desc h3{font-size:13px;color:var(--accent);margin:12px 0 6px}
+#desc h3:first-child{margin-top:0}
+#desc p{margin-bottom:8px;color:var(--text)}
+#desc .warn{color:var(--red)}
+#desc .ok{color:var(--green)}
+code{background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b id="navBrand">守时药盒 <i>S1</i></b>
+  <a href="学生端.html">3D 主成品</a>
+  <a href="隐喻机.html">内部运转</a>
+  <a href="信号可视化.html" class="on">信号可视化</a>
+  <a href="工作台.html">工作台</a>
+  <span class="role-badge">学生端</span>
+</nav>
+<div id="app">
+  <div id="main">
+    <div id="bar">
+      <span class="lbl">协议</span>
+      <div class="seg" id="protoSeg">
+        <div class="btn active" data-proto="uart">UART</div>
+        <div class="btn" data-proto="i2c">I²C</div>
+      </div>
+      <span class="lbl">注入故障</span>
+      <div class="seg" id="faultSeg">
+        <div class="btn active" data-fault="none">正常</div>
+        <div class="btn" data-fault="baud">波特率错配</div>
+        <div class="btn" data-fault="pullup">缺上拉</div>
+      </div>
+      <div class="seg">
+        <div class="btn" id="playBtn">⏸ 暂停</div>
+        <div class="btn" id="resetBtn">↻ 重置</div>
+      </div>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div class="hint">拖拽波形区可缩放时间轴 · 黄色高亮 = 当前正传输的位</div>
+    </div>
+  </div>
+  <div id="side">
+    <div id="side-head">
+      <h1 id="title">UART 串口通信</h1>
+      <p id="subtitle">位级信号实时流动 · 数据驱动</p>
+    </div>
+    <div id="legend"></div>
+    <div id="desc"></div>
+  </div>
+</div>
+
+<script>
+const PRODUCT_DATA = {
+  product: {
+    name: "守时药盒 S1",
+    intro: "四格定时提醒药盒：到点声光提醒 + 屏幕指示该吃哪格 + 取药自动确认 + 局域网看板",
+    /* 产品主题配色（环节 3 规范：随产品推导，非千篇一律科技青）
+       健康提醒类产品 → 医药翡翠绿（药品安全/按时完成的绿灯意象）+ 琥珀橙（闹钟/蜂鸣提醒）+ 深墨绿调背景；
+       浅色卡上强调色用深绿 #086b4f 保对比度，荧光绿只做小面积点缀 */
+    theme: {
+      primary: "#34d399",        /* 主色：医药翡翠绿（深底强调/按钮/高亮） */
+      primaryDeep: "#0fa971",    /* 主色深变体（渐变深端） */
+      primaryOnLight: "#086b4f", /* 主色浅底变体（浅色卡文字，对比度 ≥4.5:1） */
+      secondary: "#ffb648",      /* 辅助色：琥珀橙（提醒/闹钟/待实测标注） */
+      bg: "#071009",             /* 背景色：深墨绿调（随健康主题派生） */
+      reason: "守时药盒是健康提醒类产品：主色取医药翡翠绿，呼应药品安全与“按时完成”的绿灯意象；辅助色取琥珀橙，对应闹钟/蜂鸣提醒与待实测警示；背景改深墨绿调承接主色。深底用亮绿点缀，浅色正文卡一律深绿深字，荧光绿不进浅色卡，正文文字与背景对比度实测 ≥4.5:1。"
+    },
+    /* 动效主题（按产品工作方式选，见 references/动效与流动规范.md 第二节）：
+       提醒类 → breath（呼吸灯节奏）+ dust 氛围；不要快速旋转/爆闪 */
+    motion: {
+      theme: "breath",        // breath | scan | flow | spin | ripple | wave
+      ambient: "dust",        // dust | capsule | none
+      accentState: "alarm",   // 哪个状态触发语义动效
+      ambientCount: 14,       // ≤20，多了就乱
+      breathPeriod: 2.4,      // 秒
+      flowSpeed: 0.55
+    },
+    description: [
+      "<b>【原理】</b>DS3231 高精度 RTC 负责走时（±2ppm），ESP32-S3 每 60 秒从深睡定时唤醒一次，把当前时间与 4 个服药时刻比对；命中窗口即进入提醒态：有源蜂鸣器按节奏鸣叫、对应药格的 WS2812B 呼吸点亮、OLED 显示格号与倒计时。用户按键确认或把药取走（TCRT5000 反射式检测由“有药”变“无药”）即判定为已服，否则 5 分钟后记“漏服”。",
+      "<b>【组成】</b>控制（ESP32-S3-WROOM-1 + 0.96″ OLED + 2 按键）、计时（DS3231 + 纽扣电池备份）、感知（4 路 TCRT5000 取药检测，AO3400 门控供电）、提醒（有源蜂鸣器 + 4 颗 WS2812B）、供电（18650 → TP4056 充电 → MT3608 升 5V → AMS1117 稳 3.3V）、结构（3D 打印外壳 + 4 格药仓 + 半透明上盖）。",
+      "<b>【用途】</b>家里老人/慢病患者的每日 4 次服药提醒与依从性记录；子女在同一 WiFi 下打开手机网页即可看到“今天吃了几次、哪次漏了、电量还剩多少”，并可远程改服药时间。",
+      "<b>【关键约束】</b>① 断电后 DS3231 靠纽扣电池继续走时，但 WiFi 计划需重新同步；② 蜂鸣器 5V 供电、峰值约 30mA，必须由 S8050 三极管驱动，不能直接挂 GPIO；③ 4 路 TCRT 同时常开约 60mA，必须做电源门控（本设计占空比 <1%）；④ WS2812B 在 5V 供电时 3.3V 数据电平处于临界，见 FAQ；⑤ 药盒只做“提醒+记录”，不替代医嘱，不实现自动落药。"
+    ],
+    source_url: "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf"
+  },
+
+  parts: [
+    { id:"shell", name:"外壳底座", grp:"结构组", color:"#8794a1", price:8,
+      params:{ "成型方式":"3D 打印 PLA（含底座/上盖/隔板）", "外形尺寸":"210 × 150 × 62 mm（按模型比例）", "壁厚":"2.0 mm", "材料价":"50–90 元/kg" },
+      url:"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA", src:"MAT-029 · 3D 打印 PLA" },
+
+    { id:"carbonplate", name:"加强底板", grp:"结构组", color:"#8794a1", price:0,
+      params:{ "作用":"电池仓与药仓下方的承力板，兼作 PCB 支撑", "纹理":"程序生成碳纤维编织纹（CanvasTexture）", "厚度":"1.5 mm" },
+      url:"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA", src:"随外壳 3D 打印一体成型，不单独计价" },
+
+    { id:"tray", name:"药仓隔板", grp:"药仓组", color:"#b98cff", price:0,
+      params:{ "分格":"2 × 2 共 4 格", "单格净空":"50 × 63 × 24 mm", "隔板厚度":"4 mm", "圆角":"R3 挤出圆角" },
+      url:"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA", src:"随外壳 3D 打印一体成型" },
+
+    { id:"grid", name:"药格 ×4（含格盖）", grp:"药仓组", color:"#b98cff", price:0,
+      params:{ "单格容量":"约 8–12 粒（依药片尺寸）", "格盖":"翻盖式，磁吸/卡扣", "标识":"每格上方独立 WS2812B 灯位" },
+      url:"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA", src:"随外壳 3D 打印一体成型" },
+
+    { id:"lid", name:"半透明上盖", grp:"结构组", color:"#8794a1", price:0,
+      params:{ "材质":"烟灰半透明 PLA / 亚克力（按打印能力二选一）", "透光率":"约 35%，可看清 OLED 与灯位", "固定":"4 颗 M2 螺丝" },
+      url:"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA", src:"随外壳 3D 打印一体成型" },
+
+    { id:"pcb", name:"主控 PCB", grp:"控制组", color:"#34d399", price:2,
+      params:{ "工艺":"双面 1.6mm，绿油白字", "尺寸":"80 × 118 mm（模型比例）", "打样":"5 片 100×100 起订，10 元/5 片，摊 2 元/台" },
+      url:"https://www.lcsc.com/search?q=PCB%20%E6%89%93%E6%A0%B7", src:"MAT-027 · PCB 打样（价格按 10 元/5 片折算）" },
+
+    { id:"esp32", name:"ESP32-S3 模组", grp:"控制组", color:"#34d399", price:22,
+      params:{ "型号":"ESP32-S3-WROOM-1", "内核":"Xtensa LX7 双核 240MHz", "内存":"512KB SRAM / 8MB Flash", "无线":"WiFi 2.4G + BLE5", "供电":"3.0–3.6V（射频峰值需 ≥500mA）" },
+      url:"https://www.lcsc.com/search?q=ESP32-S3-WROOM-1", src:"hw-esp32-s3-wroom-1 / MAT-007（15–30 元）" },
+
+    { id:"oled", name:"OLED 显示屏", grp:"控制组", color:"#34d399", price:8,
+      params:{ "型号":"SSD1306 0.96″ 128×64", "接口":"I2C 0x3C", "供电":"3.3–5V", "用途":"显示时间/格号/电量/倒计时" },
+      url:"https://www.lcsc.com/search?q=SSD1306%20OLED", src:"hw-ssd1306-oled / MAT-043（5–12 元）" },
+
+    { id:"rtc", name:"DS3231 时钟模块", grp:"传感组", color:"#5aa9ff", price:8,
+      params:{ "型号":"DS3231（内置 TCXO，±2ppm）", "接口":"I2C 0x68", "供电":"2.3–5.5V（VBAT 纽扣电池备份）", "作用":"断电后继续走时" },
+      url:"https://www.lcsc.com/search?q=DS3231", src:"hw-ds3231 / MAT-042（5–12 元）" },
+
+    { id:"sensor", name:"取药检测 ×4", grp:"传感组", color:"#5aa9ff", price:6,
+      params:{ "型号":"TCRT5000 反射式红外", "量程":"2–30mm", "输出":"DO 数字（低=检测到反射）", "功耗":"单路约 15mA，AO3400 门控供电", "作用":"有药→无药 判定已取药" },
+      url:"https://www.lcsc.com/search?q=TCRT5000", src:"hw-tcrt5000 / MAT-040（1–3 元/个，共 4 个）" },
+
+    { id:"led", name:"WS2812B 灯 ×4", grp:"控制组", color:"#34d399", price:2.4,
+      params:{ "型号":"WS2812B 5mm RGB", "数量":"4 颗串联（一格一颗）", "供电":"5V，单颗静态约 3mA", "作用":"呼吸灯指示该吃哪一格" },
+      url:"https://www.lcsc.com/search?q=WS2812B", src:"MAT-139（0.3–0.8 元/颗，MOQ 100）" },
+
+    { id:"buzzer", name:"有源蜂鸣器", grp:"控制组", color:"#34d399", price:1.5,
+      params:{ "类型":"5V 有源蜂鸣器（自带振荡）", "驱动":"S8050 NPN + 1kΩ 基极电阻", "电流":"约 30mA（峰值）", "备注":"常用件，知识库未收录，价格为主流电商参考" },
+      url:"https://s.taobao.com/search?q=5V%20%E6%9C%89%E6%BA%90%E8%9C%82%E9%B8%A3%E5%99%A8", src:"库外 · 未提供来源（建议补入物料价格库）" },
+
+    { id:"btn", name:"轻触按键 ×2", grp:"控制组", color:"#34d399", price:1.0,
+      params:{ "规格":"6×6×5mm 轻触开关", "接法":"GPIO6/GPIO7 内部上拉，低有效", "功能":"KEY1 确认已服 / KEY2 翻页（长按 5s 进配网）", "备注":"库外常用件" },
+      url:"https://s.taobao.com/search?q=6x6%20%E8%BD%BB%E8%A7%A6%E5%BC%80%E5%85%B3", src:"库外 · 未提供来源" },
+
+    { id:"batt", name:"18650 锂电池", grp:"供电组", color:"#ffb648", price:14,
+      params:{ "规格":"18650 3.7V 2000–3000mAh", "满电/截止":"4.2V / 2.5–3.0V", "容量取值":"按 2500mAh 估算续航", "安全":"必须带保护板，禁止过充过放" },
+      url:"https://www.lcsc.com/search?q=18650", src:"hw-18650 / MAT-049（8–20 元）" },
+
+    { id:"battbox", name:"电池盒", grp:"供电组", color:"#ffb648", price:2,
+      params:{ "规格":"单节 18650 焊接式电池盒", "作用":"固定电芯并引出 ± 极" },
+      url:"https://www.lcsc.com/search?q=18650%20%E7%94%B5%E6%B1%A0%E7%9B%92", src:"MAT-104（1–3 元）" },
+
+    { id:"power", name:"电源管理板", grp:"供电组", color:"#ffb648", price:4.35,
+      params:{ "组成":"TP4056 1A 充电（带保护）+ MT3608 升 5V + AMS1117-3.3", "输入":"USB-C 5V / 18650 3.0–4.2V", "输出":"5V（WS2812B/蜂鸣器）与 3.3V（主控/屏幕/传感器）", "合计单价":"2 + 2 + 0.35 = 4.35 元" },
+      url:"https://www.lcsc.com/search?q=TP4056", src:"MAT-106 / MAT-107 / MAT-003" },
+
+    { id:"usb", name:"Type-C 充电口", grp:"供电组", color:"#ffb648", price:0,
+      params:{ "规格":"USB-C 16Pin（随 TP4056 模块自带）", "功能":"5V 充电输入", "备注":"模块已集成，不单独采购" },
+      url:"https://www.lcsc.com/search?q=TP4056", src:"MAT-106 备注“USB-C”" },
+
+    { id:"screw", name:"M2 螺丝 ×4", grp:"结构组", color:"#8794a1", price:3,
+      params:{ "规格":"M2×8 自攻螺丝 + 铜柱", "数量":"4 套", "备注":"库外标准件" },
+      url:"https://s.taobao.com/search?q=M2%20%E8%9E%BA%E4%B8%9D", src:"库外 · 未提供来源" }
+  ],
+
+  /* 接线：from/to 均为「器件id:引脚」，type = power | signal | gnd（规范第五章） */
+  wiring: [
+    { a:"batt:+",      b:"power:B+",      type:"power",  note:"18650 正极 → TP4056 B+" },
+    { a:"batt:-",      b:"power:B-",      type:"gnd",    note:"18650 负极 → TP4056 B−" },
+    { a:"power:5V",    b:"led:VDD",       type:"power",  note:"MT3608 输出 5V → WS2812B 供电", val:"+5V 轨" },
+    { a:"power:5V",    b:"buzzer:VCC",    type:"power",  note:"5V → 蜂鸣器正极（经 S8050 低边开关）", val:"+5V 轨" },
+    { a:"power:3V3",   b:"esp32:3V3",     type:"power",  note:"AMS1117 3.3V → 模组 3V3（就近 10µF+100µF 去耦）", val:"+3.3V 轨 · C 10µF×6/100µF×2" },
+    { a:"power:3V3",   b:"oled:VCC",      type:"power",  note:"3.3V → OLED VCC", val:"+3.3V 轨" },
+    { a:"power:3V3",   b:"rtc:VCC",       type:"power",  note:"3.3V → DS3231 VCC", val:"+3.3V 轨" },
+    { a:"power:3V3",   b:"sensor:VCC",    type:"power",  note:"3.3V → AO3400 漏极 → 4 路 TCRT（门控）", val:"+3.3V 轨 · AO3400 门控" },
+    { a:"power:GND",   b:"esp32:GND",     type:"gnd",    note:"公共地（单点汇流到电源板）" },
+    { a:"esp32:GPIO8", b:"oled:SDA",      type:"signal", note:"I2C SDA", val:"4.7kΩ 上拉（模块板载）" },
+    { a:"esp32:GPIO9", b:"oled:SCL",      type:"signal", note:"I2C SCL", val:"4.7kΩ 上拉（模块板载）" },
+    { a:"esp32:GPIO8", b:"rtc:SDA",       type:"signal", note:"I2C SDA（与 OLED 共总线，地址不同）", val:"4.7kΩ 上拉（模块板载）" },
+    { a:"esp32:GPIO9", b:"rtc:SCL",       type:"signal", note:"I2C SCL", val:"4.7kΩ 上拉（模块板载）" },
+    { a:"esp32:GPIO4", b:"led:DIN",       type:"signal", note:"WS2812B 单总线数据（串 330Ω）", val:"R1 330Ω 限流" },
+    { a:"esp32:GPIO5", b:"buzzer:IN",     type:"signal", note:"经 1kΩ → S8050 基极，驱动蜂鸣器", val:"R2 1kΩ 基极" },
+    { a:"esp32:GPIO14",b:"sensor:EN",     type:"signal", note:"AO3400 栅极：高电平给 4 路 TCRT 供电" },
+    { a:"esp32:GPIO10",b:"sensor:DO1",    type:"signal", note:"1 号格 TCRT 数字输出" },
+    { a:"esp32:GPIO11",b:"sensor:DO2",    type:"signal", note:"2 号格 TCRT 数字输出" },
+    { a:"esp32:GPIO12",b:"sensor:DO3",    type:"signal", note:"3 号格 TCRT 数字输出" },
+    { a:"esp32:GPIO13",b:"sensor:DO4",    type:"signal", note:"4 号格 TCRT 数字输出" },
+    { a:"esp32:GPIO6", b:"btn:KEY1",      type:"signal", note:"确认键（内部上拉）" },
+    { a:"esp32:GPIO7", b:"btn:KEY2",      type:"signal", note:"翻页/配网键（内部上拉）" },
+    { a:"oled:GND",    b:"gndbus:RIGHT",  type:"gnd",    note:"OLED 地 → 公共地轨（闭合回路）", val:"GND" },
+    { a:"rtc:GND",     b:"gndbus:RIGHT",  type:"gnd",    note:"DS3231 地 → 公共地轨", val:"GND" },
+    { a:"led:GND",     b:"gndbus:RIGHT",  type:"gnd",    note:"WS2812B 地 → 公共地轨", val:"GND" },
+    { a:"buzzer:GND",  b:"gndbus:RIGHT",  type:"gnd",    note:"蜂鸣器地（经 S8050 集电极）→ 公共地轨", val:"GND" },
+    { a:"sensor:GND",  b:"gndbus:RIGHT",  type:"gnd",    note:"TCRT ×4 地（经 AO3400）→ 公共地轨", val:"GND" },
+    { a:"btn:GND",     b:"gndbus:BTN",    type:"gnd",    note:"按键另一端 → 公共地轨（低有效）", val:"GND" },
+    { a:"power:GND2", b:"gndbus:PWR",    type:"gnd",    note:"电源板地 → 公共地轨（单点汇流，闭合回路）", val:"GND" }
+  ],
+
+  bom: [
+    { name:"主控模组", model:"ESP32-S3-WROOM-1", unit_price:22.00, qty:1, subtotal:22.00, pid:"esp32", price_date:"2026-10", src:"MAT-007", url:"https://www.lcsc.com/search?q=ESP32-S3-WROOM-1" },
+    { name:"时钟模块", model:"DS3231", unit_price:8.00, qty:1, subtotal:8.00, pid:"rtc", price_date:"2026-10", src:"MAT-042", url:"https://www.lcsc.com/search?q=DS3231" },
+    { name:"显示屏", model:"SSD1306 0.96″ 128×64", unit_price:8.00, qty:1, subtotal:8.00, pid:"oled", price_date:"2026-10", src:"MAT-043", url:"https://www.lcsc.com/search?q=SSD1306%20OLED" },
+    { name:"取药检测", model:"TCRT5000", unit_price:1.50, qty:4, subtotal:6.00, pid:"sensor", price_date:"2026-10", src:"MAT-040", url:"https://www.lcsc.com/search?q=TCRT5000" },
+    { name:"指示灯", model:"WS2812B 5mm", unit_price:0.60, qty:4, subtotal:2.40, pid:"led", price_date:"2026-10", src:"MAT-139", url:"https://www.lcsc.com/search?q=WS2812B" },
+    { name:"蜂鸣器", model:"5V 有源蜂鸣器", unit_price:1.50, qty:1, subtotal:1.50, pid:"buzzer", price_date:"2026-10", src:"库外", url:"https://s.taobao.com/search?q=5V%20%E6%9C%89%E6%BA%90%E8%9C%82%E9%B8%A3%E5%99%A8" },
+    { name:"按键", model:"6×6 轻触开关", unit_price:0.50, qty:2, subtotal:1.00, pid:"btn", price_date:"2026-10", src:"库外", url:"https://s.taobao.com/search?q=6x6%20%E8%BD%BB%E8%A7%A6%E5%BC%80%E5%85%B3" },
+    { name:"锂电池", model:"18650 2500mAh", unit_price:14.00, qty:1, subtotal:14.00, pid:"batt", price_date:"2026-10", src:"MAT-049", url:"https://www.lcsc.com/search?q=18650" },
+    { name:"电池盒", model:"单节 18650 焊接式", unit_price:2.00, qty:1, subtotal:2.00, pid:"battbox", price_date:"2026-10", src:"MAT-104", url:"https://www.lcsc.com/search?q=18650%20%E7%94%B5%E6%B1%A0%E7%9B%92" },
+    { name:"充电模块", model:"TP4056 1A 带保护（USB-C）", unit_price:2.00, qty:1, subtotal:2.00, pid:"power", price_date:"2026-10", src:"MAT-106", url:"https://www.lcsc.com/search?q=TP4056%20%E5%B8%A6%E4%BF%9D%E6%8A%A4" },
+    { name:"升压模块", model:"MT3608 2A", unit_price:2.00, qty:1, subtotal:2.00, pid:"power", price_date:"2026-10", src:"MAT-107", url:"https://www.lcsc.com/search?q=MT3608%20%E5%8D%87%E5%8E%8B" },
+    { name:"稳压芯片", model:"AMS1117-3.3（SOT-223）", unit_price:0.35, qty:1, subtotal:0.35, pid:"power", price_date:"2026-10", src:"MAT-003", url:"https://www.lcsc.com/search?q=AMS1117-3.3" },
+    { name:"MOS 管", model:"AO3400（传感器电源门控）", unit_price:0.14, qty:2, subtotal:0.28, pid:"sensor", price_date:"2026-10", src:"MAT-087", url:"https://www.lcsc.com/search?q=MOS%20AO3400" },
+    { name:"三极管", model:"S8050（蜂鸣器驱动）", unit_price:0.05, qty:2, subtotal:0.10, pid:"buzzer", price_date:"2026-10", src:"MAT-088", url:"https://www.lcsc.com/search?q=%E4%B8%89%E6%9E%81%E7%AE%A1%20S8050" },
+    { name:"电阻", model:"0805 1%（1k/4.7k/100k/330Ω）", unit_price:0.006, qty:20, subtotal:0.12, pid:"pcb", price_date:"2026-10", src:"MAT-001", url:"https://www.lcsc.com/search?q=0805%20%E7%94%B5%E9%98%BB" },
+    { name:"电容", model:"0805 10µF 16V", unit_price:0.05, qty:6, subtotal:0.30, pid:"pcb", price_date:"2026-10", src:"MAT-002", url:"https://www.lcsc.com/search?q=0805%20%E7%94%B5%E5%AE%B9" },
+    { name:"电解电容", model:"100µF 25V", unit_price:0.12, qty:2, subtotal:0.24, pid:"pcb", price_date:"2026-10", src:"MAT-085", url:"https://www.lcsc.com/search?q=%E7%94%B5%E8%A7%A3%E7%94%B5%E5%AE%B9" },
+    { name:"PCB", model:"双面 1.6mm（按 10 元/5 片摊）", unit_price:2.00, qty:1, subtotal:2.00, pid:"pcb", price_date:"2026-10", src:"MAT-027", url:"https://www.lcsc.com/search?q=PCB%20%E6%89%93%E6%A0%B7" },
+    { name:"外壳", model:"3D 打印 PLA（约 100g）", unit_price:8.00, qty:1, subtotal:8.00, pid:"shell", price_date:"2026-10", src:"MAT-029", url:"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA" },
+    { name:"杜邦线", model:"40 根 20cm", unit_price:3.00, qty:1, subtotal:3.00, pid:"pcb", price_date:"2026-10", src:"MAT-032", url:"https://www.lcsc.com/search?q=%E6%9D%9C%E9%82%A6%E7%BA%BF" },
+    { name:"排针", model:"2.54 单排 40P", unit_price:0.60, qty:2, subtotal:1.20, pid:"pcb", price_date:"2026-10", src:"MAT-092", url:"https://www.lcsc.com/search?q=%E6%8E%92%E9%92%88%202.54" },
+    { name:"排母", model:"2.54 单排 40P", unit_price:1.00, qty:2, subtotal:2.00, pid:"pcb", price_date:"2026-10", src:"MAT-093", url:"https://www.lcsc.com/search?q=%E6%8E%92%E6%AF%8D%202.54" },
+    { name:"螺丝", model:"M2×8 + 铜柱 4 套", unit_price:3.00, qty:1, subtotal:3.00, pid:"screw", price_date:"2026-10", src:"库外", url:"https://s.taobao.com/search?q=M2%20%E8%9E%BA%E4%B8%9D" }
+  ],
+
+  faq: [
+    { cat:"原理", k:["k-08"], q:"为什么药盒醒着的时间只有十几秒？", a:"为了续航。ESP32-S3 深睡约 60µA，但整机待机电流主要被 AMS1117 静态电流（约 5mA）与 MT3608 静态电流拉高到约 6mA。设计上每 60 秒定时唤醒一次校时、比对计划，无事立即回睡；只有到点提醒或需要同步时才保持约 15 秒的联网窗口。所以手机看板偶尔会提示“设备休眠”，等几秒再刷新即可。" },
+    { cat:"原理", k:["k-03"], q:"WS2812B 用 5V 供电，ESP32 的 3.3V 数据能驱动吗？", a:"临界，已列为待实测项。WS2812B 在 5V 供电时数据高电平门限约 0.7×VDD=3.5V，3.3V 处于临界，多数批次可用但存在个体差异。稳妥做法是加 74AHCT125 电平缓冲（库外未收录、未计入 BOM），或在 4.5V 供电下实测确认。方案文档已把它列为“待实测项”，不写成已验证（D-12）。" },
+    { cat:"代码", k:["k-06","k-08"], q:"为什么不用 DS3231 的 INT 中断脚唤醒？", a:"为了减少走线与失败点。DS3231 支持闹钟中断，但需要额外一条 INT 走线并把闹钟寄存器与 INTCN/AIE 位配置正确，调试成本高。本设计改为 60 秒定时唤醒轮询：每天 1440 次唤醒，每次约 30ms、40mA，折算日均不到 0.5mAh，对 2500mAh 电芯可忽略，因此优先选择了接线更简单、失败点更少的方案（决策编号 D-09）。" },
+    { cat:"原理", k:["k-10"], q:"取药检测会不会误判？", a:"边沿判定 + 门控采样双重防误判。TCRT5000 是反射式红外，2–30mm 内对白色药片/铝塑板反射明显。程序判据是“本格由有药（DO 低）变为无药（DO 高）”的边沿，而不是单次电平，能滤掉抖动；同时传感器只在采样时上电 4ms，避免长期发热与功耗。若药片是深色胶囊、反光弱，需要把传感器位置抬高或换用微动开关（方案文档已注明该限制）。" },
+    { cat:"原理", k:["k-12"], q:"没网还能用吗？", a:"能，提醒链路完全不依赖网络。走时靠 DS3231（纽扣电池备份），提醒、蜂鸣、灯位、取药判定、记录全部在本地完成；WiFi 只影响“手机看板”和“远程改计划”。断网时设备会自动跳过同步直接回睡，不阻塞提醒。" },
+    { cat:"排错", k:["k-11"], q:"5 分钟不确认会怎样？", a:"按“漏服”落账，不是医疗判断。ALARM_TIMEOUT_MS=300000，超时后按“漏服”写入本地记录（NVS 环形缓冲，40 条），蜂鸣停止、灯灭、OLED 提示 MISSED。记录会在下次联网窗口通过 /api/log 提供给看板。实际是否补服请遵医嘱。" },
+    { cat:"代码", k:["k-11","k-12"], q:"能存多少条记录？掉电会丢吗？", a:"本地环形缓冲 40 条，掉电不丢。记录写在 NVS（Flash）里，按每天 4 次计算约可回溯 10 天，超出后覆盖最旧一条。需要长期数据请用看板定期导出或接后端（模板 19/20 已给出服务端写法）。" },
+    { cat:"原理", k:["k-02"], q:"ESP32 自己有时钟，为什么还要外挂 DS3231？", a:"因为主控内部 RTC 掉电即丢时，而药盒必须断电不丢时间。DS3231 内置 TCXO、走时精度 ±2ppm，且带纽扣电池备份域，整机断电时它也在独立走时（hw-ds3231 · CS-074 · 决策 D-05）；内部 RTC 的精度与掉电保持均不满足本需求。" },
+    { cat:"接线", k:["k-05"], q:"接线图里 WS2812B 数据线上串的 330Ω 电阻能不能省？", a:"不建议省。规范 CS-077 要求 WS2812B 数据线串 330Ω：它吸收长走线上的振铃与反射，降低误码；省掉后短距离偶能亮，但接线一长（杜邦线 20cm 场景）就会出现灯色错乱、某颗不亮等疑难问题，排查成本远高于 0.006 元（MAT-001）。" },
+    { cat:"代码", k:["k-09"], q:"protocol.c 的 CRC 为什么用位运算而不用查表？", a:"为了两端口径绝对一致。模板 22 的注意事项①记录过真实坑：查表法一旦表未填满或抄错一项，两端 CRC 永远对不上且极难排查。位运算实现（多项式 0x1021 逐位移位）与数学定义直接对应，固件与上位机共用同一份 protocol.h/protocol.c，从源头消除“两端不一致”这类故障（CS-019）。" },
+    { cat:"排错", k:["k-04"], q:"I2C 扫描只扫到一个地址（或 OLED 白屏）怎么排查？", a:"按“先接线、后地址”两步查。① 逐个断开设备再扫描：单挂 OLED 应出 0x3C、单挂 DS3231 应出 0x68（ERR-003 排查顺序）；② 两个都在但只出现一个 → 查 SDA/SCL 是否共线正确、上拉是否失效；③ OLED 扫到地址但白屏 → 先查 oled.begin() 返回值与对比度（ERR-016）。地址冲突时把设备换地址或换总线（ERR-025）。" },
+    { cat:"排错", k:["k-09"], q:"串口监视器全是乱码 / 帧解析老是失败？", a:"先查波特率，再查帧。① 乱码几乎都是波特率不匹配：monitor_speed=115200，两端必须一致（ERR-004）；② 波特率对了但帧解析失败 → 检查两端 CRC 实现是否一致（查表 vs 位运算，模板 22 注意事项①）、帧头 AA 是否被吞；③ 长度字段超上限会整帧丢弃（CS-090），这是设计行为不是 bug。" },
+    { cat:"扩展", k:["k-02","k-08"], q:"想改成 3 格 / 6 格，或换更大电池怎么改？", a:"改 config.h 一处，别散改。格数：SLOT_COUNT 与 LED 数组同源（CS-042 配置集中），同步调整取药检测引脚与 OLED 显示布局；电池：18650 同封装换 3500mAh，续航按比例从约 2 周估算到约 2.8 周（仍为理论估算口径）；提醒时刻、蜂鸣节奏、联网窗口均在 config.h 集中定义。若要加远程推送，建议加 BLE 网关或接模板 20 的后端，而不是改本地提醒链路。" }
+  ],
+
+  /* 术语小词典（规范 10.9.3，PRODUCT_DATA.glossary 段） */
+  glossary: [
+    { t:"GPIO",  p:"通用输入输出口，芯片上可由程序控制高低电平的引脚；本作品用 13 个" },
+    { t:"I2C",   p:"两线串行总线（SDA/SCL），一条总线挂多个设备、靠地址区分；本作品挂 OLED(0x3C) 与 DS3231(0x68)" },
+    { t:"UART",  p:"最常见的串口通信，两根线一收一发；本作品的维护口用它传带校验的帧（AA+长度+CRC16）" },
+    { t:"CRC",   p:"循环冗余校验，给数据算一个“指纹”，接收方重算比对，不一致则整帧丢弃；本作品用 CRC16-CCITT" },
+    { t:"PWM",   p:"用很快的开/关节奏模拟“拧小拧大”的调压方式；本作品蜂鸣节奏与灯的亮度渐变都用这种思路的近亲实现" },
+    { t:"占空比", p:"通电时间占总时间的比例；本作品传感器只在上电采样 4ms，占空比小于 1%" },
+    { t:"strapping", p:"上电瞬间电平决定启动模式的特殊引脚（GPIO0/45/46），必须避免被外设拉住" },
+    { t:"NVS",   p:"非易失存储区，写在 Flash 里，掉电不丢；本作品存计划与 40 条服药记录" },
+    { t:"深睡",  p:"ESP32 的一种休眠态，主核断电只留 RTC 计时，电流约 60µA，唤醒后重新跑 setup" },
+    { t:"门控",  p:"用一只开关管统一控制一群器件的供电，该采样才通电、平时断电省电" },
+    { t:"LDO",   p:"线性稳压器，把高一点的电压“削”成稳定的低电压；本作品 AMS1117 把 5V 削成 3.3V" },
+    { t:"帧协议", p:"把一段数据装进“信封”的规矩：帧头（收件暗号）+长度+内容+校验码，缺一样就整封作废" }
+  ],
+
+  /* 运行过程演示层（规范第十六章：与固件状态机一致；药盒为持续运行型 → loop:true 回到触发条件） */
+  run_process: {
+    trigger: "上电初始化 → 深睡待机，每 60 秒定时唤醒一次",
+    loop: true,
+    stages: [
+      { id:"wake", name:"定时唤醒比对", icon:"⏰",
+        desc:"ESP32-S3 每 60 秒从深睡中醒来，向 DS3231 要当前时刻，并与 4 个服药时刻比对——没到点就立即回睡，每天只醒约 1440 次、每次约 30 毫秒。",
+        parts:["esp32","rtc"],
+        data:[{ from:"DS3231", to:"ESP32-S3", label:"当前时刻（I2C 总线）", type:"signal" }] },
+      { id:"alarm", name:"到点声光提醒", icon:"🔔",
+        desc:"命中服药时刻进入提醒态：蜂鸣器按 0.6s 鸣/0.6s 停的节奏响、对应格的 WS2812B 呼吸点亮、OLED 显示格号与 5 分钟倒计时。",
+        parts:["buzzer","led","oled"],
+        data:[{ from:"ESP32-S3", to:"蜂鸣器", label:"节奏驱动（经 S8050 开关）", type:"signal" },
+              { from:"ESP32-S3", to:"WS2812B", label:"该格灯号数据（串 330Ω）", type:"signal" }] },
+      { id:"confirm", name:"取药自动确认", icon:"✅",
+        desc:"用户按下确认键（20ms 消抖），或把药取走——该格 TCRT5000 由“有药”变“无药”的边沿即判定已服；5 分钟无人确认则记“漏服”。",
+        parts:["btn","sensor"],
+        data:[{ from:"TCRT5000", to:"ESP32-S3", label:"有药→无药 边沿", type:"signal" },
+              { from:"确认按键", to:"ESP32-S3", label:"确认脉冲（低有效）", type:"signal" }] },
+      { id:"record", name:"落账记录", icon:"📝",
+        desc:"已服/漏服写入 NVS 环形日志（40 条，掉电不丢，约回溯 10 天）；蜂鸣停止、灯灭、OLED 提示结果——状态机进入已处理态。",
+        parts:["esp32","oled"],
+        data:[{ from:"ESP32-S3", to:"NVS 存储", label:"一条服药记录（格号/时刻/结果）", type:"signal" }] },
+      { id:"sync", name:"联网同步回睡", icon:"📶",
+        desc:"进入联网窗口（≤15 秒）：NTP 校时，手机看板可查 /api/status 与 /api/log、可改服药计划；窗口结束回深睡，等下一个 60 秒——闭环持续运行。",
+        parts:["esp32","power","usb"],
+        data:[{ from:"ESP32-S3", to:"手机看板", label:"HTTP 服药记录（局域网）", type:"signal" }] }
+    ]
+  },
+
+  /* 信号可视化层（规范第十四章：位级数据与固件真实协议一致——UART1 帧 0xAA 起始 / I2C 写 OLED 0x3C） */
+  signal_protocols: {
+    uart: {
+      title:"UART 帧协议 · 0xAA 帧头", subtitle:"维护口 UART1 · 115200bps · 8N1 · 发送 0xAA（LSB 先行）",
+      frame: [0, 0,1,0,1,0,1,0,1, 1],
+      labels: ["起始位","D0","D1","D2","D3","D4","D5","D6","D7","停止位"],
+      wires: [{ name:"TX", color:"#34d399" }, { name:"RX", color:"#5aa9ff" }],
+      desc: {
+        normal:"<b>正常：</b>起始位(0)拉低 → 8 个数据位按 LSB 先行逐位送出 0xAA → 停止位(1)拉高。接收方按同一波特率在每位中央采样，收完还原出 0xAA，再与帧长度+CRC16 组成完整维护帧（AA|LEN|载荷|CRC，模板 22）。",
+        baud:"<b>⚠ 波特率错配：</b>发送端 115200bps、接收端设成 9600bps——采样点不再落在每一位的中央，同一段电平被当成另一个字节，解码结果变成乱码。这是串口最常见故障：先查两端波特率（ERR-004）。",
+        pullup:"<b>ℹ UART 说明：</b>UART 是点对点电平通信，不依赖上拉电阻，缺上拉故障适用于 I2C——切到 I2C 协议可看“总线卡死”效果。"
+      },
+      legend: [{ c:"#34d399", t:"TX 发送线" }, { c:"#5aa9ff", t:"RX 接收线" }, { c:"#d29922", t:"当前位高亮" }]
+    },
+    i2c: {
+      title:"I2C 写 OLED · 地址 0x3C", subtitle:"400kHz · 写事务：START + 0x3C(7位) + W + 0x55 + 双 ACK",
+      frame: [0, 0,1,1,1,1,0,0, 0, 0, 0,1,0,1,0,1,0, 0, 0],
+      labels: ["S","A6","A5","A4","A3","A2","A1","A0","W","ACK","D7","D6","D5","D4","D3","D2","D1","D0","ACK","P"],
+      wires: [{ name:"SDA", color:"#34d399" }, { name:"SCL", color:"#ffb648" }],
+      desc: {
+        normal:"<b>正常：</b>START(S)拉低 SDA → 送 7 位地址 0111100(0x3C) + 写位(W=0) → OLED 拉低 ACK 应答 → 送数据 0x55 再 ACK → STOP(P) 结束。同一条总线还挂着 DS3231(0x68)，靠地址区分互不打架（K4/ERR-025）。",
+        baud:"<b>ℹ I2C 无波特率错配：</b>I2C 由 SCL 时钟线统一节拍，不存在两端速率对不上的问题；速率相关的坑是上拉与总线电容。切到 UART 协议可看波特率错配效果。",
+        pullup:"<b>⚠ 缺上拉：</b>SDA/SCL 只有上拉电阻才能回到高电平（本作 OLED/DS3231 模块各板载 4.7kΩ）。若上拉失效，线路被永远拉死在低电平、时钟走不动——总线卡死，主从都不再响应。图上可见波形冻结在低位（ERR-025）。"
+      },
+      legend: [{ c:"#34d399", t:"SDA 数据线" }, { c:"#ffb648", t:"SCL 时钟线" }, { c:"#d29922", t:"当前位高亮" }]
+    }
+  },
+
+  /* 淘宝低价入口（purchase-url-taobao，物料价格库逐条抓取；库外件单入口） */
+  TB_URL: {
+    "esp32":"https://s.taobao.com/search?q=ESP32-S3-WROOM-1",
+    "rtc":"https://s.taobao.com/search?q=DS3231",
+    "oled":"https://s.taobao.com/search?q=OLED%200.96",
+    "sensor":"https://s.taobao.com/search?q=TCRT5000",
+    "led":"https://s.taobao.com/search?q=WS2812B",
+    "buzzer":"https://s.taobao.com/search?q=5V%20%E6%9C%89%E6%BA%90%E8%9C%82%E9%B8%A3%E5%99%A8",
+    "btn":"https://s.taobao.com/search?q=6x6%20%E8%BD%BB%E8%A7%A6%E5%BC%80%E5%85%B3",
+    "batt":"https://s.taobao.com/search?q=18650",
+    "battbox":"https://s.taobao.com/search?q=18650%20%E7%94%B5%E6%B1%A0%E7%9B%92",
+    "power":"https://s.taobao.com/search?q=TP4056%20%E5%B8%A6%E4%BF%9D%E6%8A%A4",
+    "usb":"https://s.taobao.com/search?q=TP4056%20%E5%B8%A6%E4%BF%9D%E6%8A%A4",
+    "screw":"https://s.taobao.com/search?q=M2%20%E8%9E%BA%E4%B8%9D",
+    "shell":"https://s.taobao.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "carbonplate":"https://s.taobao.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "tray":"https://s.taobao.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "grid":"https://s.taobao.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "lid":"https://s.taobao.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "pcb":"https://s.taobao.com/search?q=PCB%20%E6%89%93%E6%A0%B7"
+  },
+  /* 立创外网参考价入口；库外件无立创条目 → 空（明示单入口） */
+  LC_URL: {
+    "esp32":"https://www.lcsc.com/search?q=ESP32-S3-WROOM-1",
+    "rtc":"https://www.lcsc.com/search?q=DS3231",
+    "oled":"https://www.lcsc.com/search?q=SSD1306%20OLED",
+    "sensor":"https://www.lcsc.com/search?q=TCRT5000",
+    "led":"https://www.lcsc.com/search?q=WS2812B",
+    "batt":"https://www.lcsc.com/search?q=18650",
+    "battbox":"https://www.lcsc.com/search?q=18650%20%E7%94%B5%E6%B1%A0%E7%9B%92",
+    "power":"https://www.lcsc.com/search?q=TP4056%20%E5%B8%A6%E4%BF%9D%E6%8A%A4",
+    "usb":"https://www.lcsc.com/search?q=TP4056%20%E5%B8%A6%E4%BF%9D%E6%8A%A4",
+    "pcb":"https://www.lcsc.com/search?q=PCB%20%E6%89%93%E6%A0%B7",
+    "shell":"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "carbonplate":"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "tray":"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "grid":"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA",
+    "lid":"https://www.lcsc.com/search?q=3D%20%E6%89%93%E5%8D%B0%20PLA"
+  }
+};
+window.PRODUCT_DATA = PRODUCT_DATA;
+</script>
+<script>
+/* ===== 按产品主题注入配色 / 品牌（换产品只改 PRODUCT_DATA）===== */
+(function applyProductTheme(){
+  var pd = window.PRODUCT_DATA || null;
+  var th = (pd && pd.product && pd.product.theme) || null;
+  var root = document.documentElement.style;
+  if (th) {
+    if (th.primaryOnLight) root.setProperty('--accent', th.primaryOnLight);
+    else if (th.primary) root.setProperty('--accent', th.primary);
+    if (th.secondary) root.setProperty('--amber', th.secondary);
+    if (th.bg) root.setProperty('--bg', th.bg);
+  }
+  var pname = (pd && pd.product && pd.product.name) || '';
+  var nb = document.getElementById('navBrand');
+  if (nb && pname) nb.innerHTML = pname.replace(/^(.+?)\s+(\S+)$/, '$1 <i>$2</i>');
+  if (pname) document.title = '信号可视化 · ' + pname;
+})();
+
+// ================= 数据驱动配置（换协议只改这里） =================
+const PROTOCOLS = {
+  uart: {
+    title: "UART 串口通信",
+    subtitle: "异步串行 · 起始位 + 数据位 + 停止位",
+    // 一帧：1 起始位(0) + 8 数据位 + 1 停止位(1)，值为发送的字符 'A' = 0x41
+    frame: [0, 1,0,0,0,0,0,1,0, 1],  // 起始0 + 0100 0001(LSB先) + 停止1
+    labels: ['起始','D0','D1','D2','D3','D4','D5','D6','D7','停止'],
+    wires: [ { name:'TX', color:'#5aa9ff' }, { name:'RX', color:'#3ddc84' } ],
+    desc: {
+      normal: `<h3>这是怎么工作的？</h3><p>UART 是<strong>异步</strong>串口：没有时钟线，收发双方靠<strong>约定好的波特率</strong>对齐。</p><p>一帧由 <code>1 个起始位(拉低)</code> + <code>8 个数据位(LSB 先)</code> + <code>1 个停止位(拉高)</code> 组成。当前传输的字符是 <code>'A' = 0x41 = 0100 0001</code>。</p><p>接收端在检测到起始位的下降沿后，按波特率采样每一位。</p>`,
+      baud: `<h3 class="warn">⚠ 波特率错配</h3><p class="warn">发送端 9600，接收端却按 115200 采样 → 采样点错位，<strong>数据位被误读</strong>。</p><p>看右侧波形：蓝色发送位流与绿色接收采样<strong>错开</strong>，解码结果变成乱码（红字）。这就是为什么"串口能收但全是乱码"——<strong>不是线接错，是两边波特率没对齐</strong>。</p>`,
+      pullup: `<h3 class="warn">⚠ 缺少上拉电阻</h3><p class="warn">I²C 的 SDA/SCL 是<strong>开漏(open-drain)</strong>输出，只能拉低、不能主动拉高，必须靠<strong>上拉电阻</strong>拉到高电平。</p><p>没有上拉时，总线<strong>卡死在低电平</strong>（看右侧波形冻结在 0），通信彻底中断。这是 I²C "接好了却收不到数据"的头号原因。</p>`
+    },
+    legend: [
+      { c:'#5aa9ff', t:'TX 发送（高=1 低=0）' },
+      { c:'#3ddc84', t:'RX 接收采样点' },
+      { c:'#ffb648', t:'当前位（正在线上传输）' }
+    ]
+  },
+  i2c: {
+    title: "I²C 总线通信",
+    subtitle: "同步串行 · SCL 时钟 + SDA 数据 · 开漏需上拉",
+    // 一帧：START + 地址0x48 + 读位1 + ACK + 数据0x55 + ACK + STOP
+    frame: [0, 1,0,0,1,0,0,0, 1, 1, 0,1,0,1,0,1,0, 1, 0],
+    labels: ['S','A6','A5','A4','A3','A2','A1','A0','R/W','ACK','D7','D6','D5','D4','D3','D2','D1','D0','ACK','P'],
+    wires: [ { name:'SCL', color:'#ffb648' }, { name:'SDA', color:'#5aa9ff' } ],
+    desc: {
+      normal: `<h3>这是怎么工作的？</h3><p>I²C 是<strong>同步</strong>总线：一根 <code>SCL 时钟线</code> + 一根 <code>SDA 数据线</code>，数据在 SCL 的<strong>高电平期间采样</strong>。</p><p>一帧 = <code>START</code> + <code>7 位从机地址</code> + <code>R/W 位</code> + <code>ACK 应答</code> + <code>数据字节</code> + <code>ACK</code> + <code>STOP</code>。</p><p>这里演示：主机向地址 <code>0x48</code> 写入 <code>0x55</code>。</p>`,
+      baud: `<h3 class="warn">⚠ 时钟/数据错位</h3><p class="warn">I²C 没有"波特率"概念，但若<strong>SCL 频率超出从机能承受</strong>，从机会漏采样、返回 NACK。</p><p>看右侧：SCL 时钟（黄）跑得太快，SDA 数据（蓝）<strong>没等到稳定就被采样</strong>，读取到错误值。</p>`,
+      pullup: `<h3 class="warn">⚠ 缺少上拉电阻（I²C 头号故障）</h3><p class="warn">SDA/SCL 是<strong>开漏</strong>输出，只能拉低、不能主动拉高，必须靠<strong>上拉电阻</strong>。</p><p>没有上拉时总线<strong>卡死在低电平</strong>（右侧波形冻结），通信彻底中断。这是 I²C "接好了却收不到数据"的头号原因。</p>`
+    },
+    legend: [
+      { c:'#ffb648', t:'SCL 时钟' },
+      { c:'#5aa9ff', t:'SDA 数据' },
+      { c:'#3ddc84', t:'当前位（正在线上传输）' }
+    ]
+  }
+};
+
+// ================= 状态 =================
+let proto = 'uart';
+let fault = 'none';
+let playing = true;
+let time = 0;           // 当前时间（以"位"为单位，支持小数平滑）
+let drag = null;        // 时间轴拖拽缩放状态
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let DPR = 1;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  const r = cv.getBoundingClientRect();
+  cv.width = r.width * DPR;
+  cv.height = r.height * DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+
+// ================= 渲染 =================
+function render(){
+  const W = cv.clientWidth, H = cv.clientHeight;
+  ctx.clearRect(0,0,W,H);
+
+  const cfg = PROTOCOLS[proto];
+  const frame = cfg.frame;
+  const n = frame.length;
+  const wires = cfg.wires;
+
+  // 布局：每条线占一行，纵向居中排布
+  const rowH = H / (wires.length + 0.6);
+  const topPad = rowH * 0.4;
+  const rowGap = rowH;
+
+  // 时间轴映射：位宽随缩放
+  const bitW = 54;
+  const leftPad = 90;
+  const plotW = W - leftPad - 20;
+
+  // 绘制网格背景
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0,0,W,H);
+
+  // 每条信号线
+  wires.forEach((wire, wi)=>{
+    const yBase = topPad + wi*rowGap;
+    const yHi = yBase - 16, yLo = yBase + 16;
+
+    // 线名标签
+    ctx.fillStyle = wire.color;
+    ctx.font = '600 13px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(wire.name, 16, yBase - 30);
+
+    // 位级绘制
+    for(let i=0;i<n;i++){
+      const x = leftPad + i*bitW;
+      const xNext = x + bitW;
+      const isCurrent = Math.floor(time) === i;
+
+      // 电平：frame[i] 0=低 1=高
+      let level = frame[i];
+      // 故障注入影响显示
+      if(fault==='baud' && proto==='uart' && wi===1){ /* RX 采样错位：显示为错乱 */ }
+      if(fault==='pullup' && proto==='i2c'){ level = 0; } // 卡死低电平
+      if(fault==='baud' && proto==='i2c' && wi===0){ /* SCL 过快，这里简化 */ }
+
+      const y = level===1 ? yHi : yLo;
+
+      // 信号线
+      ctx.strokeStyle = isCurrent ? '#3ddc84' : wire.color;
+      ctx.lineWidth = isCurrent ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(xNext, y);
+      ctx.stroke();
+
+      // 相邻位之间的跳变竖线
+      if(i>0){
+        const prevLevel = (fault==='pullup' && proto==='i2c') ? 0 : frame[i-1];
+        const prevY = prevLevel===1 ? yHi : yLo;
+        ctx.strokeStyle = isCurrent ? '#3ddc84' : 'rgba(139,148,158,.35)';
+        ctx.lineWidth = isCurrent ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, prevY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+
+      // 当前位：黄色高亮底 + 标签
+      if(isCurrent){
+        ctx.fillStyle = 'rgba(210,153,34,.14)';
+        ctx.fillRect(x, yHi-20, bitW, yLo-yHi+40);
+        ctx.fillStyle = '#ffb648';
+        ctx.font = '11px ui-monospace,Consolas,monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(cfg.labels[i]||'', x+bitW/2, yLo+28);
+        // 采样点脉冲
+        const pulse = (time - Math.floor(time)); // 0..1
+        ctx.fillStyle = '#ffb648';
+        ctx.beginPath();
+        ctx.arc(x + bitW*0.5, y, 4 + pulse*3, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // 传送方向箭头
+    ctx.fillStyle = 'rgba(139,148,158,.5)';
+    ctx.font = '11px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('→ 传输方向', W-16, yBase-30);
+  });
+
+  // 波特率错配：RX 错乱提示（红字覆盖在 RX 行）
+  if(fault==='baud' && proto==='uart'){
+    const yBase = topPad + 1*rowGap;
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = '600 12px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('✗ 采样错位 → 乱码', leftPad + 4, yBase - 30);
+  }
+
+  // 底部当前帧信息
+  const cur = Math.min(Math.floor(time), n-1);
+  ctx.fillStyle = '#89a2b1';
+  ctx.font = '12px ui-monospace,Consolas,monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`第 ${cur+1}/${n} 位 · ${cfg.labels[cur]||''}${frame[cur]===0?' = 0(低)':' = 1(高)'}`, 16, H-16);
+
+  // 解码结果（正常时显示解码值，故障时显示乱码）
+  const decY = H-16;
+  ctx.textAlign = 'right';
+  if(proto==='uart'){
+    if(fault==='baud'){
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('解码结果：Ã 乱码 ✗', W-16, decY);
+    } else {
+      ctx.fillStyle = '#3ddc84';
+      ctx.fillText("解码结果：'A' ✓", W-16, decY);
+    }
+  } else {
+    if(fault==='pullup'){
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('总线卡死 ✗', W-16, decY);
+    } else if(fault==='baud'){
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('从机 NACK ✗', W-16, decY);
+    } else {
+      ctx.fillStyle = '#3ddc84';
+      ctx.fillText('写入 0x48 ← 0x55 ✓', W-16, decY);
+    }
+  }
+}
+
+// ================= 动画循环 =================
+let lastTs = 0;
+function tick(ts){
+  if(!lastTs) lastTs = ts;
+  const dt = (ts - lastTs)/1000;
+  lastTs = ts;
+  if(playing){
+    time += dt * 6; // 每秒走 6 位
+    const n = PROTOCOLS[proto].frame.length;
+    if(time >= n) time = 0; // 循环
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ================= 交互 =================
+// 协议切换
+document.getElementById('protoSeg').addEventListener('click', e=>{
+  const b = e.target.closest('.btn'); if(!b) return;
+  document.querySelectorAll('#protoSeg .btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  proto = b.dataset.proto;
+  time = 0;
+  refreshUI();
+});
+// 故障切换
+document.getElementById('faultSeg').addEventListener('click', e=>{
+  const b = e.target.closest('.btn'); if(!b) return;
+  document.querySelectorAll('#faultSeg .btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  fault = b.dataset.fault;
+  time = 0;
+  refreshUI();
+});
+// 播放/暂停
+document.getElementById('playBtn').addEventListener('click', e=>{
+  playing = !playing;
+  e.target.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+});
+// 重置
+document.getElementById('resetBtn').addEventListener('click', ()=>{ time = 0; });
+
+function refreshUI(){
+  const cfg = PROTOCOLS[proto];
+  document.getElementById('title').textContent = cfg.title;
+  document.getElementById('subtitle').textContent = cfg.subtitle;
+  document.getElementById('legend').innerHTML = cfg.legend.map(l=>
+    `<div class="row"><span class="dot" style="background:${l.c}"></span><span>${l.t}</span></div>`).join('');
+  // fault 的值是 none/baud/pullup，而 desc 的键是 normal/baud/pullup，需映射
+  var descKey = (fault === 'none' || !fault) ? 'normal' : fault;
+  document.getElementById('desc').innerHTML = cfg.desc[descKey] || cfg.desc.normal || '';
+}
+
+// 时间轴拖拽（左右拖动微调当前位置）
+let dragging = false, dragStartX = 0, dragStartTime = 0;
+cv.addEventListener('mousedown', e=>{
+  dragging = true; dragStartX = e.clientX; dragStartTime = time; playing = false;
+  document.getElementById('playBtn').textContent = '▶ 播放';
+});
+window.addEventListener('mousemove', e=>{
+  if(!dragging) return;
+  const dx = e.clientX - dragStartX;
+  time = Math.max(0, dragStartTime - dx/20);
+  const n = PROTOCOLS[proto].frame.length;
+  if(time >= n) time = n-0.001;
+});
+window.addEventListener('mouseup', ()=>{ dragging = false; });
+
+// 初始化
+resize();
+refreshUI();
+</script>
+</body>
+</html>

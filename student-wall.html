@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>守时药盒 S1 · 学生成果墙</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'20rx='4'20fill='%23071009'/%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f8f6;--panel:#fff;--panel2:#eef4f1;--line:#d5e2dc;--text:#17322a;--muted:#5b707e;
+  --accent:#0fa971;--deep:#086b4f;--amber:#b57a12;--red:#c4483f;--blue:#2f6fa8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.8;padding:26px 16px 60px}
+#topnav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:4px;padding:10px 20px;margin:-26px -16px 20px;
+  background:rgba(244,248,246,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);flex-wrap:wrap}
+#topnav b{font-size:13.5px;margin-right:10px}
+#topnav b i{color:var(--deep);font-style:normal}
+#topnav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:4px 11px;border-radius:8px}
+#topnav a:hover{color:var(--text);background:rgba(8,107,79,.08)}
+#topnav a.on{color:#fff;background:linear-gradient(135deg,#0fa971,#086b4f);font-weight:650}
+.wrap{max-width:1060px;margin:0 auto}
+h1{font-size:22px;font-weight:750;color:var(--deep)} h1 b{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.readfirst{background:rgba(8,107,79,.07);border:1px solid rgba(8,107,79,.25);border-radius:12px;padding:11px 15px;font-size:13px;color:#1c4a3a;margin:12px 0}
+.readfirst b{color:var(--deep)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 6px rgba(23,50,42,.05)}
+h3{font-size:15px;color:var(--deep);margin-bottom:8px}
+.note{font-size:12.4px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 13px;margin:10px 0}
+/* 3D 舞台 */
+#stage{position:relative;height:380px;border-radius:12px;overflow:hidden;background:radial-gradient(700px 340px at 50% 0%,#12352a,#0a1a14 70%);cursor:grab}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+#stageHint{position:absolute;left:12px;bottom:10px;font-size:11px;color:#9fd8c4;background:rgba(10,26,20,.66);border:1px solid rgba(52,211,153,.3);border-radius:8px;padding:4px 10px;pointer-events:none}
+/* 功能三态 */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;margin-top:8px}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfdfc;transition:.15s;cursor:default}
+.fcard:hover{transform:translateY(-2px);border-color:rgba(15,169,113,.5)}
+.fcard .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;margin-bottom:4px}
+.fcard .fd{font-size:11.8px;color:var(--muted);line-height:1.6}
+.state{font-size:10.5px;padding:2px 9px;border-radius:9px;white-space:nowrap}
+.s0{background:#e8eef0;color:#6b7d85;border:1px solid #d3dee3}          /* 未验证 */
+.s1{background:rgba(181,122,18,.1);color:var(--amber);border:1px solid rgba(181,122,18,.3)}  /* 仿真通过 */
+.s2{background:rgba(15,169,113,.1);color:var(--deep);border:1px solid rgba(15,169,113,.35)} /* 真机验证 */
+.fcard .kn{font-size:10.5px;color:var(--blue);margin-top:4px}
+/* 进度 */
+.stagebars{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.sb{display:flex;align-items:center;gap:10px;font-size:12.6px}
+.sb .lb{width:118px;color:#243c33;font-weight:600}
+.sb .tr{flex:1;height:9px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.sb .tr i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#0fa971,#34d399)}
+.sb .pc{width:44px;text-align:right;color:var(--deep);font-weight:650;font-family:Consolas,monospace}
+/* 任务打卡 */
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tk{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:#fbfdfc;cursor:pointer;transition:.15s;position:relative}
+.tk:hover{border-color:rgba(15,169,113,.5)}
+.tk.done{border-color:rgba(15,169,113,.65);background:rgba(15,169,113,.06)}
+.tk .tt{font-size:13.2px;font-weight:650;margin-bottom:4px;padding-right:26px}
+.tk .tg{font-size:11.8px;color:var(--muted);line-height:1.6}
+.tk .chk{position:absolute;right:11px;top:11px;width:22px;height:22px;border-radius:50%;border:2px solid #c9d8d2;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;transition:.18s}
+.tk.done .chk{background:var(--accent);border-color:var(--accent)}
+.tk .kn{font-size:10.5px;color:var(--blue);margin-top:6px}
+footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.9}
+@media(max-width:640px){#stage{height:300px}.sb .lb{width:96px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav id="topnav" aria-label="作品页面导航">
+  <b>守时药盒 <i>S1</i></b>
+  <a href="守时药盒S1-成品v3.html">3D 主成品</a>
+  <a href="守时药盒S1-成品可视化.html">工程详图</a>
+  <a href="守时药盒S1-教学资源包.html">教学资源</a>
+  <a href="守时药盒S1-作业卷.html">作业卷</a>
+  <a href="守时药盒S1-方案与过程回执.html">过程回执</a>
+  <a href="web/药盒看板.html">服药看板</a>
+  <a href="lesson-word.html">教案</a>
+  <a href="student-wall.html" class="on">成果墙</a>
+  <a href="scoreboard.html">成绩看板</a>
+</nav>
+<div class="wrap">
+<header>
+  <h1>守时药盒 <b>S1</b> · 学生成果墙</h1>
+  <div class="sub">pbl-engine 学生端 · 3D 成果可交互 · 功能点亮如实标注 · 任务进度本地打卡（不上传）</div>
+  <div class="readfirst"><b>结论速读：</b>这台药盒的成果一目了然——左边 3D 模型可拖拽旋转；中间 11 项功能每项都标了"验证到哪一步"（琥珀色=仿真通过、灰色=未验证、绿色=真机验证），不吹牛；下面任务打卡点一下就亮，进度只存本机。</div>
+</header>
+
+<div class="card">
+  <h3>3D 成果模型（可拖拽旋转 · 滚轮缩放）</h3>
+  <div id="stage"><div id="stageHint">拖拽旋转 · 滚轮缩放 · 4 药仓 + OLED 屏 + 4 颗格位指示灯</div></div>
+  <p class="note">本页为成果墙轻量 3D（成果展示用）；要看完整可点击参数卡、爆炸拆解、接线与信号层的工程级 3D，请去顶部「3D 成品」页。两个页面的颜色、编号、口径完全一致。</p>
+</div>
+
+<div class="card">
+  <h3>功能点亮（11 项 · 三态如实标注，不把"仿真通过"写成"真机已验证"）</h3>
+  <div class="fgrid" id="fgrid"></div>
+  <p class="note">三态口径：<span class="state s1">仿真通过</span>= 代码经语法自检与状态机推演（详见《过程回执》仿真验证闭环）；<span class="state s0">未验证</span>= 估算/设计值，尚无实测；<span class="state s2">真机验证</span>= 实机实测通过。本作品当前无任何"真机验证"项——如实标注，烧录后由学生在任务单实测点亮。</p>
+</div>
+
+<div class="card">
+  <h3>交付环节进度（6 环节全完成 ✅）</h3>
+  <div class="stagebars" id="stagebars"></div>
+</div>
+
+<div class="card">
+  <h3>我的任务打卡（基础/进阶/挑战 · 点击卡片切换完成状态，只存本机）</h3>
+  <div class="tasks" id="taskwall"></div>
+  <p class="note">打卡只是学生自己的进度便签，不参与任何评价、不排名、不给老师看；验收标准以任务单原文为准（教学资源包 4.3）。</p>
+</div>
+
+<footer>
+  显影PBL引擎 · 学生端成果墙 · 守时药盒 S1（固件 v1.2.0 · BOM ¥89.49 · 2026-11-15）<br>
+  功能状态与《方案与过程回执》仿真验证闭环口径一致；3D 为轻量示意（完整工程级 3D 见「3D 成品」页）；不构成医疗建议。
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+
+  /* ---------- 功能三态（与回执口径一致） ---------- */
+  var FUNCS = [
+    { n:"声光到点提醒", d:"WS2812B ×4 呼吸 + 蜂鸣器 600ms 开/停节奏提醒取药", s:1, k:"K1/K6" },
+    { n:"取药自动确认", d:"TCRT5000 反射检测“有药→无药”边沿判定，滤抖动不误记", s:1, k:"K10" },
+    { n:"服药记录落账", d:"NVS 掉电不丢 40 条，单次按压只记一条（消抖）", s:1, k:"K7/K11" },
+    { n:"联网看板互通", d:"唤醒窗口提供 /api/status·plan·log，网页 fetch 2.5s 超时", s:1, k:"K12" },
+    { n:"深睡省电", d:"每 60s 定时唤醒比对计划，无事立即回深睡", s:1, k:"K8" },
+    { n:"传感器门控", d:"AO3400 只在采样 4ms 给 TCRT 供电，占空比＜1%", s:1, k:"K8" },
+    { n:"失效安全态", d:"上电蜂鸣关/灯灭/传感器断电；错误码枚举不静默", s:1, k:"K11" },
+    { n:"帧协议通信", d:"AA+LEN+CRC16-CCITT；改错一位整帧丢弃回错误码", s:1, k:"K9" },
+    { n:"I2C 双设备", d:"OLED 0x3C 与 DS3231 0x68 共总线，20ms 超时防卡死", s:1, k:"K4" },
+    { n:"引脚避让合规", d:"strapping/USB/Flash 脚全部避让，引脚表逐脚注释", s:1, k:"K5" },
+    { n:"约 2 周续航", d:"日均约 150mAh 估算口径 → 约 2 周（待实机标定）", s:0, k:"K8" }
+  ];
+  var STN = ["未验证","仿真通过","真机验证"];
+  $("#fgrid").innerHTML = FUNCS.map(function(f){
+    return '<div class="fcard"><div class="ft"><span>' + f.n + '</span><span class="state s' + f.s + '">' + STN[f.s] + '</span></div>'
+      + '<div class="fd">' + f.d + '</div><div class="kn">' + f.k + '</div></div>';
+  }).join("");
+
+  /* ---------- 环节进度 ---------- */
+  var STAGES = [
+    ["环节0 场景定位", 100, "健康提醒场景 + 价值预检四维度"],
+    ["环节1 方案生成", 100, "选型对比 + 供电树 + 决策表 D-01~13"],
+    ["环节2 代码生成", 100, "固件 v1.2.0 五文件 + 帧协议"],
+    ["环节3 3D 成品", 100, "18 零件可交互 + 接线 + 信号层 + 运行过程"],
+    ["环节4 教学资源", 100, "教案/知识点/任务单/作业卷/学习地图"],
+    ["环节5 过程回执", 100, "分级验收 + 仿真验证闭环"]
+  ];
+  $("#stagebars").innerHTML = STAGES.map(function(s){
+    return '<div class="sb"><span class="lb">' + s[0] + '</span><span class="tr"><i style="width:' + s[1] + '%"></i></span>'
+      + '<span class="pc">' + s[1] + '%</span></div>';
+  }).join("") + '<p class="note">进度口径：以各环节交付物实际存在并通过该环节自检为准（回执页分级验收）；“完成”不等于“真机已验证”——后者见上方功能点亮的三态。</p>';
+
+  /* ---------- 任务打卡（localStorage） ---------- */
+  var TKEY = "pillbox-taskwall-v1";
+  var TASKS = [
+    { id:"basic", t:"基础层 · 点亮「该吃哪一格」", g:"WS2812B 呼吸灯效，验收：编译零报错 + 呼吸节奏 + 改色成功", k:"K1/K6", h:"守时药盒S1-教学资源包.html#task-basic" },
+    { id:"adv", t:"进阶层 · 显示+确认+记录闭环", g:"OLED 时间 + 按键确认 + 串口落账；I2C 双地址扫描齐", k:"K4/K7", h:"守时药盒S1-教学资源包.html#task-adv" },
+    { id:"chal", t:"挑战层 · 取药检测+帧协议", g:"TCRT 边沿事件 + CRC 回环校验（改错位帧被丢弃）", k:"K8/K9/K10", h:"守时药盒S1-教学资源包.html#task-chal" }
+  ];
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(TKEY) || "{}") || {}; } catch(e){ done = {}; }
+  function renderTasks(){
+    $("#taskwall").innerHTML = TASKS.map(function(t){
+      return '<div class="tk' + (done[t.id] ? " done" : "") + '" data-id="' + t.id + '" role="button" tabindex="0" aria-pressed="' + (done[t.id] ? "true" : "false") + '">'
+        + '<div class="tt">' + t.t + '</div><div class="tg">' + t.g + '</div><div class="kn">' + t.k + ' · 验收标准见 ' + '<a href="' + t.h + '" style="color:var(--blue)">任务单</a></div>'
+        + '<div class="chk">' + (done[t.id] ? "✓" : "") + '</div></div>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".tk"), function(el){
+      el.addEventListener("click", function(e){
+        if (e.target.tagName === "A") return;
+        var id = el.getAttribute("data-id");
+        done[id] = !done[id];
+        try { localStorage.setItem(TKEY, JSON.stringify(done)); } catch(err){}
+        renderTasks();
+      });
+    });
+  }
+  renderTasks();
+
+  /* ---------- 轻量 3D（成果示意：壳 + 4 药仓 + OLED + 4 灯） ---------- */
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  import("three").then(function(THREE){
+    return import("three/addons/controls/OrbitControls.js").then(function(OC){
+      var box = $("#stage");
+      var W = box.clientWidth || 900, H = box.clientHeight || 380;
+      var renderer = new THREE.WebGLRenderer({ antialias:true });
+      renderer.setSize(W, H);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      box.insertBefore(renderer.domElement, box.firstChild);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;          /* ACES 硬要求 */
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a1a14);
+      scene.fog = new THREE.Fog(0x0a1a14, 18, 42);
+      var camera = new THREE.PerspectiveCamera(42, W/H, .1, 100);
+      camera.position.set(7.2, 5.4, 8.6);
+      var controls = new OC.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true; controls.dampingFactor = .08;
+      controls.target.set(0, .6, 0);
+      /* 多灯：环境 + 主光 + 补光 + 绿色氛围灯（禁单灯） */
+      scene.add(new THREE.AmbientLight(0xbfd8cf, .55));
+      var key = new THREE.DirectionalLight(0xfff3e0, 1.15); key.position.set(6, 9, 5); scene.add(key);
+      var fill = new THREE.DirectionalLight(0x9fb6ff, .45); fill.position.set(-7, 4, -5); scene.add(fill);
+      var rim = new THREE.PointLight(0x34d399, .8, 30); rim.position.set(0, 3, -7); scene.add(rim);
+      /* 壳（深墨绿哑光） */
+      var shellMat = new THREE.MeshStandardMaterial({ color:0x2c5f56, roughness:.55, metalness:.12 });
+      var shell = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.7, 4.2), shellMat);
+      shell.position.y = .85; scene.add(shell);
+      var plate = new THREE.Mesh(new THREE.BoxGeometry(6.45, .1, 4.25), new THREE.MeshStandardMaterial({ color:0xdde6e2, roughness:.35 }));
+      plate.position.y = 1.72; scene.add(plate);
+      /* 4 药仓：药粒圆柱（禁全单色：各仓药色不同） */
+      var pillColors = [0xd8c4e2, 0xc4d8e2, 0xd8e2c4, 0xe2c4c4];
+      var slotGeo = new THREE.CylinderGeometry(.42, .42, .5, 20);
+      for (var i = 0; i < 4; i++){
+        var slot = new THREE.Mesh(slotGeo, new THREE.MeshStandardMaterial({ color:0x1b3a31, roughness:.4 }));
+        slot.position.set(-2.2 + i*1.46, 1.6, 0); scene.add(slot);
+        var pill = new THREE.Mesh(slotGeo, new THREE.MeshStandardMaterial({ color:pillColors[i], roughness:.45 }));
+        pill.position.set(-2.2 + i*1.46, 1.86, 0); pill.scale.set(.85, .32, .85); scene.add(pill);
+        var led = new THREE.Mesh(new THREE.SphereGeometry(.13, 14, 12),
+          new THREE.MeshStandardMaterial({ color:0x34d399, emissive:0x34d399, emissiveIntensity:1.6, roughness:.3 }));
+        led.position.set(-2.2 + i*1.46, 1.9, 1.55); scene.add(led);
+      }
+      /* OLED 屏 */
+      var oled = new THREE.Mesh(new THREE.BoxGeometry(1.9, .08, .9),
+        new THREE.MeshStandardMaterial({ color:0x0a0f14, emissive:0x14523c, emissiveIntensity:.9, roughness:.3 }));
+      oled.position.set(0, 1.8, -1.3); oled.rotation.x = -.18; scene.add(oled);
+      /* 底部光圈 */
+      var ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 48),
+        new THREE.MeshBasicMaterial({ color:0x0fa971, transparent:true, opacity:.28, side:THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI/2; ring.position.y = .02; scene.add(ring);
+      var raf = 0, t0 = performance.now();
+      (function loop(now){
+        raf = requestAnimationFrame(loop);
+        if (!reduce) ring.material.opacity = .2 + Math.sin((now-t0)/900)*.08;
+        controls.update();
+        renderer.render(scene, camera);
+      })(t0);
+      window.__WALL3D__ = { renderer: renderer, camera: camera, scene: scene };   /* 验收接口 */
+      window.addEventListener("resize", function(){
+        var W2 = box.clientWidth, H2 = box.clientHeight;
+        camera.aspect = W2/H2; camera.updateProjectionMatrix(); renderer.setSize(W2, H2);
+      });
+    });
+  }).catch(function(err){
+    console.warn("成果墙 3D 加载失败（CDN 不可达），已退化为静态卡片视图：", err);
+    var box = $("#stage");
+    box.style.background = "linear-gradient(160deg,#12352a,#0a1a14)";
+    box.insertAdjacentHTML("beforeend", '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fd8c4;font-size:13px">3D 视图加载失败（Three.js CDN 不可达）——功能点亮与任务打卡不受影响</div>');
+  });
+})();
+</script>
+</body>
+</html>
